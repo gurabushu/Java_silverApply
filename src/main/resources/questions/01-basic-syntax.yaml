@@ -1,0 +1,71 @@
+- id: syntax-001
+  chapter: basic-syntax
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    Java の識別子として正しいものを選びなさい。
+  choices:
+    - text: "1myVar"
+    - text: "_myVar"
+    - text: "my-var"
+    - text: "class"
+  answer: [1]
+  explanation: |
+    識別子は数字で始めることはできず、ハイフンも使用不可。
+    class は予約語なので識別子にできない。アンダースコアで始まる _myVar は有効。
+  sources:
+    - label: "JLS §3.8 Identifiers"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.8"
+    - label: "JLS §3.9 Keywords"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.9"
+
+- id: syntax-002
+  chapter: basic-syntax
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイルしたとき、どの結果になるか選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            System.out.println("Hello");
+        }
+    }
+  choices:
+    - text: "コンパイルエラー（public class の前に import が必要）"
+    - text: "コンパイルエラー（main の返り値型が void ではない）"
+    - text: "正常にコンパイル・実行され Hello を出力"
+    - text: "実行時エラー"
+  answer: [2]
+  explanation: |
+    import 文は省略可能。java.lang は暗黙 import されるので System が使える。
+    main メソッドの正式な署名は public static void main(String[] args) で、この例に一致する。
+  sources:
+    - label: "JLS §12.1.4 Invoke Test.main"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.1.4"
+    - label: "JLS §7.5.5 Automatic Imports"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.5.5"
+
+- id: syntax-003
+  chapter: basic-syntax
+  versions: [SE_21]
+  difficulty: medium
+  type: single
+  stem: |
+    SE 21 で導入された機能として正しいものを選びなさい。
+  choices:
+    - text: "ラムダ式"
+    - text: "シールクラス（sealed classes）"
+    - text: "シーケンス付きコレクション（Sequenced Collections）"
+    - text: "ジェネリクス"
+  answer: [2]
+  explanation: |
+    シーケンス付きコレクションは JEP 431 として Java 21 で導入された。
+    ラムダ式は 8、シールクラスは 17、ジェネリクスは 5 で導入済。
+  sources:
+    - label: "Java SE 21 Core Libraries - Sequenced Collections"
+      url: "https://docs.oracle.com/en/java/javase/21/core/sequenced-collections.html"
+    - label: "Java SE 21 Core Libraries"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/index.html"

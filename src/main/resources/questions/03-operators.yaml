@@ -1,0 +1,47 @@
+- id: op-001
+  chapter: operators
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードの実行結果として正しいものを選びなさい。
+  code: |
+    int i = 10;
+    System.out.println(i++);
+    System.out.println(i);
+  choices:
+    - text: "10 と 10"
+    - text: "10 と 11"
+    - text: "11 と 11"
+    - text: "11 と 12"
+  answer: [1]
+  explanation: |
+    後置インクリメントは式の評価後に +1 する。
+    println(i++) はまず i(=10) を出力し、その後 i が 11 になる。
+  sources:
+    - label: "JLS §15.14.2 Postfix Increment Operator"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.14.2"
+
+- id: op-002
+  chapter: operators
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    次のうち、評価結果が true となる式を二つ選びなさい。
+  choices:
+    - text: "1 == 1.0"
+    - text: "Integer.valueOf(1) == Integer.valueOf(1)"
+    - text: "null == null"
+    - text: "0 == false"
+  answer: [0, 2]
+  explanation: |
+    1 == 1.0 は二項数値昇格により double 比較となり true。
+    null == null は常に true。
+    Integer.valueOf は -128〜127 の範囲で同一参照を返すが、これは参照比較で言語保証ではなく実装挙動なので
+    「正しい」と断言できず、試験では定数ラッパーの参照比較は頼らない。boolean と数値の比較はコンパイルエラー。
+  sources:
+    - label: "JLS §15.21 Equality Operators"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.21"
+    - label: "JLS §5.6 Numeric Contexts"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.6"
