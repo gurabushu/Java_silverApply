@@ -1,6 +1,7 @@
 plugins {
     java
     application
+    id("com.gradleup.shadow") version "9.6.1"
 }
 
 group = "com.okiyama"
@@ -41,4 +42,10 @@ application {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+tasks.shadowJar {
+    archiveBaseName.set("java-silver-trainer")
+    archiveClassifier.set("all")
+    mergeServiceFiles()
 }
