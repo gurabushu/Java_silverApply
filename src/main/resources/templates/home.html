@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">練習を始める</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+    <h1><a href="/">Java Silver Trainer</a></h1>
+    <nav>
+        <a href="/">ダッシュボード</a>
+        <a href="/start">練習を始める</a>
+        <a href="/review">復習一覧</a>
+        <a href="/stats">統計</a>
+    </nav>
+</header>
+<main>
+    <div class="card">
+        <h2>試験条件を選ぶ</h2>
+        <form method="post" action="/exam/start">
+            <p>
+                <strong>版</strong><br>
+                <label th:each="v : ${versions}">
+                    <input type="radio" name="version" th:value="${v.name()}" th:checked="${v.name() == 'SE_21'}">
+                    <span th:text="${v.examCode}">1Z0-xxx</span>
+                </label>
+            </p>
+            <p>
+                <strong>方式</strong><br>
+                <label>
+                    <input type="radio" name="mode" value="CHAPTER" checked>
+                    章別練習
+                </label>
+                <label>
+                    <input type="radio" name="mode" value="MOCK">
+                    模試（公式問題数・時間）
+                </label>
+                <label>
+                    <input type="radio" name="mode" value="REVIEW">
+                    復習模試（間違えた問題のみ）
+                </label>
+            </p>
+            <p>
+                <strong>章</strong>（章別練習時のみ使用）<br>
+                <label th:each="c : ${chapters}" style="display: inline-block; margin-right: 1rem;">
+                    <input type="checkbox" name="chapters" th:value="${c.name()}">
+                    <span th:text="${c.displayName}">章名</span>
+                </label>
+            </p>
+            <p>
+                <strong>問題数</strong>（章別練習・復習模試で使用）<br>
+                <input type="number" name="count" value="10" min="1" max="100">
+            </p>
+            <p>
+                <label>
+                    <input type="checkbox" name="time_limit" checked>
+                    時間制限を有効にする
+                </label>
+            </p>
+            <p>
+                <button class="btn" type="submit">開始</button>
+            </p>
+        </form>
+    </div>
+</main>
+<footer><small>一次情報のみを典拠とする自主演習アプリ</small></footer>
+</body>
+</html>
