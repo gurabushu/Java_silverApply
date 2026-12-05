@@ -1,0 +1,9 @@
+- id: bad-src-001
+  chapter: basic-syntax
+  versions: [SE_21]
+  type: single
+  stem: "A"
+  choices: [{text: "x"}, {text: "y"}]
+  answer: [0]
+  explanation: "e"
+  sources: []

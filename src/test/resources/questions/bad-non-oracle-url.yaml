@@ -1,0 +1,11 @@
+- id: bad-url-001
+  chapter: basic-syntax
+  versions: [SE_21]
+  type: single
+  stem: "A"
+  choices: [{text: "x"}, {text: "y"}]
+  answer: [0]
+  explanation: "e"
+  sources:
+    - label: "Some blog"
+      url: "https://qiita.com/example/items/abc"

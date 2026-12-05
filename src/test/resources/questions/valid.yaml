@@ -1,0 +1,38 @@
+- id: test-001
+  chapter: basic-syntax
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    Java の識別子として正しいものを選びなさい。
+  choices:
+    - text: "1my_var"
+    - text: "_myVar"
+    - text: "my-var"
+    - text: "class"
+  answer: [1]
+  explanation: |
+    識別子は数字で始められず、ハイフンや予約語は使えない。
+  sources:
+    - label: "JLS §3.8 Identifiers"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.8"
+    - label: "JLS §3.9 Keywords"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.9"
+- id: test-002
+  chapter: operators
+  versions: [SE_21]
+  difficulty: medium
+  type: multiple
+  stem: |
+    次のうち評価が true となる式を二つ選びなさい。
+  choices:
+    - text: "1 == 1.0"
+    - text: "\"a\" == \"a\""
+    - text: "null == null"
+    - text: "0 == false"
+  answer: [0, 2]
+  explanation: |
+    数値比較は型変換、null 同士は等価、boolean は数値比較不可。
+  sources:
+    - label: "JLS §15.21 Equality Operators"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.21"
