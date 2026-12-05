@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title} ?: 'Java Silver Trainer'">Java Silver Trainer</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+    <h1><a href="/">Java Silver Trainer</a></h1>
+    <nav>
+        <a href="/">ダッシュボード</a>
+        <a href="/start">練習を始める</a>
+        <a href="/review">復習一覧</a>
+        <a href="/stats">統計</a>
+    </nav>
+</header>
+<main>
+    <div th:replace="${content}">コンテンツ</div>
+</main>
+<footer>
+    <small>一次情報のみを典拠とする自主演習アプリ</small>
+</footer>
+</body>
+</html>
