@@ -160,6 +160,65 @@ public class HistoryStore {
         }
     }
 
+    public record ChapterStats(String chapterSlug, String chapterDisplayName,
+                                int total, int correct, double percent) {}
+
+    public List<ChapterStats> chapterStats(List<com.okiyama.silver.model.Question> allQuestions) {
+        Map<String, String> qidToSlug = new HashMap<>();
+        Map<String, String> slugToName = new HashMap<>();
+        for (com.okiyama.silver.model.Question q : allQuestions) {
+            qidToSlug.put(q.id(), q.chapter().slug());
+            slugToName.put(q.chapter().slug(), q.chapter().displayName());
+        }
+
+        Map<String, int[]> counts = new HashMap<>();
+        String sql = "SELECT question_id, is_correct FROM attempts";
+        try (Connection c = db.connect();
+             Statement s = c.createStatement();
+             ResultSet rs = s.executeQuery(sql)) {
+            while (rs.next()) {
+                String qid = rs.getString(1);
+                String slug = qidToSlug.get(qid);
+                if (slug == null) continue;
+                counts.computeIfAbsent(slug, k -> new int[]{0, 0});
+                counts.get(slug)[0]++;
+                if (rs.getInt(2) == 1) counts.get(slug)[1]++;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("chapterStats failed", e);
+        }
+
+        List<ChapterStats> list = new ArrayList<>();
+        for (Map.Entry<String, int[]> e : counts.entrySet()) {
+            int t = e.getValue()[0];
+            int ck = e.getValue()[1];
+            double p = t == 0 ? 0.0 : 100.0 * ck / t;
+            list.add(new ChapterStats(e.getKey(), slugToName.getOrDefault(e.getKey(), e.getKey()), t, ck, p));
+        }
+        list.sort((a, b) -> Double.compare(a.percent, b.percent));
+        return list;
+    }
+
+    public int totalAttempts() {
+        try (Connection c = db.connect();
+             Statement s = c.createStatement();
+             ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM attempts")) {
+            return rs.next() ? rs.getInt(1) : 0;
+        } catch (SQLException e) {
+            throw new IllegalStateException("totalAttempts failed", e);
+        }
+    }
+
+    public int totalCorrect() {
+        try (Connection c = db.connect();
+             Statement s = c.createStatement();
+             ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM attempts WHERE is_correct = 1")) {
+            return rs.next() ? rs.getInt(1) : 0;
+        } catch (SQLException e) {
+            throw new IllegalStateException("totalCorrect failed", e);
+        }
+    }
+
     private SessionRow toSessionRow(ResultSet rs) throws SQLException {
         String chapCsv = rs.getString("chapters");
         List<Chapter> chapters = (chapCsv == null || chapCsv.isEmpty()) ? List.of()

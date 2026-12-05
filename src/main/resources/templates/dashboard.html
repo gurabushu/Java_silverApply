@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">ダッシュボード</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+    <h1><a href="/">Java Silver Trainer</a></h1>
+    <nav>
+        <a href="/">ダッシュボード</a>
+        <a href="/start">練習を始める</a>
+        <a href="/review">復習一覧</a>
+        <a href="/stats">統計</a>
+    </nav>
+</header>
+<main>
+    <div class="card">
+        <h2>現在の状況</h2>
+        <p>収録問題数：<strong th:text="${questionCount}">0</strong> 問</p>
+        <p>復習マーク対象：<strong th:text="${reviewCount}">0</strong> 問</p>
+        <p>
+            累計正答率：
+            <strong th:text="${#numbers.formatDecimal(overallPercent, 1, 1)} + ' %'">0.0 %</strong>
+            （<span th:text="${totalAttempts}">0</span> 問解答）
+            ／ 合格点：<span th:text="${passingPercent}">68</span> %
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>今注力すべき章</h2>
+        <table th:if="${#lists.size(weakChapters)} > 0">
+            <thead><tr><th>章</th><th>正答率</th><th>解答数</th></tr></thead>
+            <tbody>
+                <tr th:each="c : ${weakChapters}">
+                    <td th:text="${c.chapterDisplayName}">章</td>
+                    <td th:text="${#numbers.formatDecimal(c.percent, 1, 1)} + ' %'">0.0 %</td>
+                    <td th:text="${c.total}">0</td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:unless="${#lists.size(weakChapters)} > 0">まだ章別の統計がありません。試験を一度完了させると表示されます。</p>
+    </div>
+
+    <div class="card">
+        <h2>直近の試験履歴</h2>
+        <table th:if="${#lists.size(recentSessions)} > 0">
+            <thead><tr><th>日付</th><th>方式</th><th>版</th><th>結果</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${recentSessions}">
+                <td th:text="${s.finishedAt}">-</td>
+                <td th:text="${s.mode}">-</td>
+                <td th:text="${s.version.examCode}">-</td>
+                <td>
+                    <span th:text="${s.correctCount}">0</span>
+                    /
+                    <span th:text="${s.totalQuestions}">0</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:unless="${#lists.size(recentSessions)} > 0">まだ試験履歴がありません。</p>
+    </div>
+
+    <div class="card">
+        <h2>すぐ始める</h2>
+        <p>
+            <a class="btn" href="/start">練習を始める</a>
+        </p>
+    </div>
+</main>
+<footer><small>一次情報のみを典拠とする自主演習アプリ</small></footer>
+</body>
+</html>
