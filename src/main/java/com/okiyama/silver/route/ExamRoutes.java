@@ -24,6 +24,9 @@ public class ExamRoutes {
     public void register(Javalin app) {
         app.get("/exam/{id}/q/{index}", this::renderQuestion);
         app.post("/exam/{id}/q/{index}", this::submitAnswer);
+        app.post("/exam/{id}/finish", this::finishExam);
+        app.get("/exam/{id}/finish", this::finishExam);
+        app.get("/exam/{id}/result", this::showResult);
     }
 
     private void renderQuestion(Context ctx) {
@@ -109,6 +112,68 @@ public class ExamRoutes {
         } else {
             ctx.redirect("/exam/" + sessionId + "/q/" + next);
         }
+    }
+
+    private void finishExam(Context ctx) {
+        String sessionId = ctx.pathParam("id");
+        HistoryStore.SessionRow row = state.history.findSession(sessionId)
+            .orElseThrow(() -> new RuntimeException("session not found"));
+
+        if (row.finishedAt() != null) {
+            ctx.redirect("/exam/" + sessionId + "/result");
+            return;
+        }
+
+        List<Attempt> attempts = state.history.attemptsFor(sessionId);
+        int correctCount = (int) attempts.stream().filter(Attempt::isCorrect).count();
+        state.history.finishSession(sessionId, Instant.now(), correctCount);
+
+        state.reviewService.applyExamResult(attempts);
+
+        shuffleCache.remove(sessionId);
+
+        ctx.redirect("/exam/" + sessionId + "/result");
+    }
+
+    private void showResult(Context ctx) {
+        String sessionId = ctx.pathParam("id");
+        HistoryStore.SessionRow row = state.history.findSession(sessionId)
+            .orElseThrow(() -> new RuntimeException("session not found"));
+
+        List<String> order = state.history.questionOrderFor(sessionId);
+        List<Attempt> attempts = state.history.attemptsFor(sessionId);
+        Map<String, Attempt> byQid = attempts.stream()
+            .collect(Collectors.toMap(Attempt::questionId, a -> a, (a, b) -> b));
+
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (String qid : order) {
+            Question q = state.allQuestions.stream()
+                .filter(x -> x.id().equals(qid)).findFirst().orElseThrow();
+            Attempt a = byQid.get(qid);
+            Map<String, Object> r = new HashMap<>();
+            r.put("question", q);
+            r.put("attempt", a);
+            r.put("answered", a != null);
+            r.put("correct", a != null && a.isCorrect());
+            rows.add(r);
+        }
+
+        int total = row.totalQuestions();
+        int correct = row.correctCount() == null ? 0 : row.correctCount();
+        double percent = total == 0 ? 0.0 : 100.0 * correct / total;
+        boolean passed = percent >= row.version().passingPercent();
+
+        Map<String, Object> model = new HashMap<>();
+        model.put("title", "結果");
+        model.put("sessionId", sessionId);
+        model.put("total", total);
+        model.put("correct", correct);
+        model.put("percent", percent);
+        model.put("passed", passed);
+        model.put("passingPercent", row.version().passingPercent());
+        model.put("rows", rows);
+
+        ctx.render("result.html", model);
     }
 
     private ExamSession toSession(HistoryStore.SessionRow row) {

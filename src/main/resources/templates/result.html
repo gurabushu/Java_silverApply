@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">結果</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+    <h1><a href="/">Java Silver Trainer</a></h1>
+    <nav>
+        <a href="/">ダッシュボード</a>
+        <a href="/start">練習を始める</a>
+        <a href="/review">復習一覧</a>
+        <a href="/stats">統計</a>
+    </nav>
+</header>
+<main>
+    <div class="card">
+        <h2>結果</h2>
+        <p>
+            <strong th:text="${correct} + ' / ' + ${total}">0 / 0</strong>
+            （<span th:text="${#numbers.formatDecimal(percent, 1, 1)}">0.0</span> %）
+        </p>
+        <p>
+            合格点：<span th:text="${passingPercent}">68</span> %
+            ／
+            <strong th:if="${passed}" style="color: #2a4d3a;">合格相当</strong>
+            <strong th:unless="${passed}" style="color: #c33;">合格点未満</strong>
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>各問題の結果</h2>
+        <div th:each="r, iter : ${rows}" style="margin-bottom: 2rem;">
+            <h3>
+                <span th:text="${iter.index + 1}">1</span> 問目
+                <span th:if="${r.correct}" style="color: #2a4d3a;">✓</span>
+                <span th:unless="${r.correct}" style="color: #c33;">✗</span>
+            </h3>
+            <p th:text="${r.question.stem}" style="white-space: pre-wrap;"></p>
+            <pre th:if="${r.question.code != null}" class="code" th:text="${r.question.code}"></pre>
+            <p><strong>解説</strong>：<span th:text="${r.question.explanation}" style="white-space: pre-wrap;"></span></p>
+            <p>
+                <strong>一次情報</strong>：
+                <span th:each="s, i : ${r.question.sources}">
+                    <a th:href="${s.url}" th:text="${s.label}" target="_blank">JLS</a>
+                    <span th:unless="${i.last}"> / </span>
+                </span>
+            </p>
+        </div>
+    </div>
+
+    <p>
+        <a class="btn" href="/">ダッシュボードへ</a>
+        <a class="btn" href="/review">復習一覧へ</a>
+        <a class="btn" href="/start">もう一度</a>
+    </p>
+</main>
+<footer><small>一次情報のみを典拠とする自主演習アプリ</small></footer>
+</body>
+</html>
