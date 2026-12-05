@@ -30,6 +30,7 @@ public class App {
         new DashboardRoutes(state).register(app);
         new com.okiyama.silver.route.HomeRoutes(state).register(app);
         new com.okiyama.silver.route.ExamRoutes(state).register(app);
+        new com.okiyama.silver.route.ReviewRoutes(state).register(app);
 
         app.start(config.port());
     }

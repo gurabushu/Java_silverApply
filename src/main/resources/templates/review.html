@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">復習一覧</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+    <h1><a href="/">Java Silver Trainer</a></h1>
+    <nav>
+        <a href="/">ダッシュボード</a>
+        <a href="/start">練習を始める</a>
+        <a href="/review">復習一覧</a>
+        <a href="/stats">統計</a>
+    </nav>
+</header>
+<main>
+    <div class="card">
+        <h2>間違えた問題の一覧</h2>
+        <table th:if="${#lists.size(rows)} > 0">
+            <thead>
+                <tr>
+                    <th>問題 ID</th>
+                    <th>章</th>
+                    <th>誤答回数</th>
+                    <th>最後に間違えた日時</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${rows}">
+                    <td th:text="${r.mark.questionId}">q1</td>
+                    <td>
+                        <span th:if="${r.exists}" th:text="${r.question.chapter.displayName}">章</span>
+                        <span th:unless="${r.exists}" style="color: #888;">(YAML から削除済)</span>
+                    </td>
+                    <td th:text="${r.mark.wrongCount}">1</td>
+                    <td th:text="${r.mark.lastWrongAt}">-</td>
+                    <td>
+                        <form th:action="@{'/review/' + ${r.mark.questionId} + '/unmark'}" method="post" style="display: inline;">
+                            <button class="btn" type="submit">解除</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:unless="${#lists.size(rows)} > 0">復習マーク対象の問題はありません。</p>
+    </div>
+</main>
+<footer><small>一次情報のみを典拠とする自主演習アプリ</small></footer>
+</body>
+</html>
