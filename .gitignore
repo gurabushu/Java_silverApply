@@ -1,0 +1,15 @@
+# Gradle
+.gradle/
+build/
+
+# ユーザーごとのデータ
+data/
+*.db
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
