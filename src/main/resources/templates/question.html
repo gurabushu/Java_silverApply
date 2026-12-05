@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">問題</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+    <h1><a href="/">Java Silver Trainer</a></h1>
+</header>
+<main>
+    <div class="card">
+        <p>
+            <span th:text="${index + 1}">1</span>
+            /
+            <span th:text="${totalQuestions}">10</span>
+            問目
+            <span th:if="${remainingSec != null}" style="float: right;">
+                残り：<span class="timer" id="timer"
+                              th:attr="data-remaining=${remainingSec},data-sessionid=${sessionId}">--:--</span>
+            </span>
+        </p>
+        <p th:text="${question.stem}" style="white-space: pre-wrap;"></p>
+        <pre th:if="${question.code != null}" class="code" th:text="${question.code}"></pre>
+
+        <form th:action="@{'/exam/' + ${sessionId} + '/q/' + ${index}}" method="post">
+            <ul style="list-style: none; padding: 0;">
+                <li th:each="choice, iter : ${question.choices}">
+                    <label>
+                        <input th:if="${question.type.name() == 'SINGLE'}"
+                               type="radio" name="selected" th:value="${iter.index}">
+                        <input th:if="${question.type.name() == 'MULTIPLE'}"
+                               type="checkbox" name="selected" th:value="${iter.index}">
+                        <span th:text="${choice.text}">選択肢</span>
+                    </label>
+                </li>
+            </ul>
+            <p>
+                <a th:if="${index > 0}"
+                   th:href="@{'/exam/' + ${sessionId} + '/q/' + ${index - 1}}"
+                   class="btn">前の問題へ</a>
+                <button class="btn" type="submit"
+                        th:text="${index + 1 == totalQuestions ? '送信して採点' : '次へ'}">次へ</button>
+            </p>
+        </form>
+    </div>
+</main>
+<footer><small>一次情報のみを典拠とする自主演習アプリ</small></footer>
+<script src="/static/timer.js"></script>
+</body>
+</html>
