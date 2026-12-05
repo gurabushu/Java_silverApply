@@ -64,4 +64,22 @@ class QuestionLoaderTest {
             loader.loadFromClasspath("/questions/bad-missing-sources.yaml"));
         assertTrue(ex.getMessage().toLowerCase().contains("source"));
     }
+
+    @Test
+    void rejectsSingleTypeWithMultipleAnswers() {
+        QuestionLoader loader = new QuestionLoader();
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () ->
+            loader.loadFromClasspath("/questions/bad-single-multi-answer.yaml"));
+        assertTrue(ex.getMessage().contains("bad-s-001"));
+        assertTrue(ex.getMessage().toLowerCase().contains("single"));
+    }
+
+    @Test
+    void rejectsMultipleTypeWithSingleAnswer() {
+        QuestionLoader loader = new QuestionLoader();
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () ->
+            loader.loadFromClasspath("/questions/bad-multiple-single-answer.yaml"));
+        assertTrue(ex.getMessage().contains("bad-m-001"));
+        assertTrue(ex.getMessage().toLowerCase().contains("multiple"));
+    }
 }

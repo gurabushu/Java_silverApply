@@ -35,7 +35,12 @@ public class QuestionLoader {
             throw new IllegalStateException("Question is missing id: " + m);
         }
 
-        Chapter chapter = Chapter.fromSlug((String) m.get("chapter"));
+        Chapter chapter;
+        try {
+            chapter = Chapter.fromSlug((String) m.get("chapter"));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException(id + ": " + e.getMessage(), e);
+        }
 
         List<String> versionNames = (List<String>) m.get("versions");
         if (versionNames == null || versionNames.isEmpty()) {
@@ -103,10 +108,9 @@ public class QuestionLoader {
         if (url == null || url.isBlank()) {
             throw new IllegalStateException(id + ": source url must not be blank");
         }
-        if (!url.startsWith("https://" + ALLOWED_DOMAIN + "/")
-            && !url.startsWith("http://" + ALLOWED_DOMAIN + "/")) {
+        if (!url.startsWith("https://" + ALLOWED_DOMAIN + "/")) {
             throw new IllegalStateException(
-                id + ": source url must be under " + ALLOWED_DOMAIN + ", got: " + url);
+                id + ": source url must be https under " + ALLOWED_DOMAIN + ", got: " + url);
         }
     }
 

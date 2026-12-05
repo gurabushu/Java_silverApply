@@ -1,0 +1,11 @@
+- id: bad-s-001
+  chapter: basic-syntax
+  versions: [SE_21]
+  type: single
+  stem: "A"
+  choices: [{text: "x"}, {text: "y"}, {text: "z"}]
+  answer: [0, 1]
+  explanation: "e"
+  sources:
+    - label: "JLS"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-1.html"
