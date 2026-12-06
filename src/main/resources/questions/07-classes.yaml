@@ -1,0 +1,351 @@
+- id: cls-001
+  chapter: classes
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のソースファイル Sample.java の内容として、コンパイルが成功するものを選びなさい。
+  choices:
+    - text: "public class Sample {} public class Helper {}"
+    - text: "public class Sample {} class Helper {}"
+    - text: "class Sample {} public class Helper {}"
+    - text: "public class sample {}"
+  answer: [1]
+  explanation: |
+    JLS §7.3 により、1 つのコンパイル単位（ソースファイル）には最大 1 つの public トップレベル型しか置けず、
+    その public 型の単純名はファイル名（拡張子 .java を除く）と一致しなければならない。
+    「public class Sample {} class Helper {}」はファイル名 Sample.java と public 型名 Sample が一致し、
+    もう 1 つのトップレベル型 Helper は package プライベート（public なし）なので合法。
+    public クラスを 2 つ置くことはできず、ファイル名と public クラス名の大文字小文字も一致させる必要がある。
+  sources:
+    - label: "JLS §7.3 Compilation Units"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.3"
+    - label: "JLS §7.6 Top Level Type Declarations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.6"
+
+- id: cls-002
+  chapter: classes
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果として正しいものを選びなさい。
+  code: |
+    public class Box {
+        private int size;
+        public void Box(int size) {
+            this.size = size;
+        }
+    }
+
+    class Test {
+        public static void main(String[] args) {
+            Box b = new Box(10);
+            System.out.println("ok");
+        }
+    }
+  choices:
+    - text: "正常にコンパイル・実行され ok を出力する"
+    - text: "コンパイルエラー（Box(int) というコンストラクタが存在しないため new Box(10) が解決できない）"
+    - text: "コンパイルエラー（コンストラクタは public ではなく private である必要がある）"
+    - text: "実行時エラー"
+  answer: [1]
+  explanation: |
+    JLS §8.8 により、コンストラクタ宣言は戻り値型を書いてはならず、名前はクラスと同じでなければならない。
+    「public void Box(int size)」は戻り値型 void を持つため、これはコンストラクタではなく「Box という名のメソッド」として扱われる。
+    その結果、Box クラスには明示的なコンストラクタ宣言が無いことになり、デフォルトコンストラクタ Box() のみが自動生成される。
+    したがって new Box(10) は適合するコンストラクタが無くコンパイルエラー。
+  sources:
+    - label: "JLS §8.8 Constructor Declarations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.8"
+    - label: "JLS §8.8.9 Default Constructor"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.8.9"
+
+- id: cls-003
+  chapter: classes
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果として正しいものを選びなさい。
+  code: |
+    class Animal {
+        Animal(String name) {
+            System.out.println(name);
+        }
+    }
+
+    class Dog extends Animal {
+    }
+
+    public class Test {
+        public static void main(String[] args) {
+            Dog d = new Dog();
+        }
+    }
+  choices:
+    - text: "正常にコンパイル・実行され、何も出力されない"
+    - text: "正常にコンパイル・実行され、空行が 1 行出力される"
+    - text: "コンパイルエラー（Dog に適合する Animal の引数なしコンストラクタが無い）"
+    - text: "実行時エラー（NullPointerException）"
+  answer: [2]
+  explanation: |
+    JLS §8.8.9 により、クラスにコンストラクタ宣言が 1 つも無い場合はデフォルトコンストラクタが自動生成されるが、
+    その本体は暗黙に super() を呼び出す（JLS §8.8.7）。
+    Animal は Animal(String) を 1 つ宣言しているため、引数なしコンストラクタ Animal() は自動生成されない。
+    Dog にはコンストラクタが無いのでデフォルトコンストラクタが生成され、その中で super() すなわち Animal() を呼び出そうとするが
+    Animal() は存在せずコンパイルエラーとなる。
+  sources:
+    - label: "JLS §8.8.9 Default Constructor"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.8.9"
+    - label: "JLS §8.8.7 Constructor Body"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.8.7"
+
+- id: cls-004
+  chapter: classes
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果として正しいものを選びなさい。
+  code: |
+    public class Point {
+        int x;
+        int y;
+
+        Point() {
+            System.out.println("default");
+            this(0, 0);
+        }
+
+        Point(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+    }
+  choices:
+    - text: "正常にコンパイルされる"
+    - text: "コンパイルエラー（this(...) の明示的コンストラクタ呼び出しはコンストラクタ本体の先頭文でなければならない）"
+    - text: "コンパイルエラー（this(...) ではなく super(...) を使う必要がある）"
+    - text: "コンパイルエラー（デフォルトコンストラクタと自分で宣言した Point() が重複している）"
+  answer: [1]
+  explanation: |
+    JLS §8.8.7 および §8.8.7.1 によれば、this(...) や super(...) のような明示的コンストラクタ呼び出し文は、
+    コンストラクタ本体の「最初の文（first statement）」として現れなければならない（SE 21 時点の規則）。
+    この例では System.out.println の後に this(0, 0) を書いているためコンパイルエラー。
+    なお Java 22 以降はこの制限が緩和されるが、Java Silver の対象である SE 17 / SE 21 では従来通り先頭文必須。
+  sources:
+    - label: "JLS §8.8.7 Constructor Body"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.8.7"
+    - label: "JLS §8.8.7.1 Explicit Constructor Invocations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.8.7.1"
+
+- id: cls-005
+  chapter: classes
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードを実行した場合の出力として正しいものを選びなさい。
+  code: |
+    public class Init {
+        static { System.out.print("A"); }
+        { System.out.print("B"); }
+        static { System.out.print("C"); }
+
+        Init() {
+            System.out.print("D");
+        }
+
+        public static void main(String[] args) {
+            System.out.print("-");
+            new Init();
+            System.out.print("-");
+            new Init();
+        }
+    }
+  choices:
+    - text: "AC-BD-BD"
+    - text: "ABCD-BD-BD"
+    - text: "AC-D-D"
+    - text: "BD-AC-BD"
+  answer: [0]
+  explanation: |
+    JLS §12.4 および §8.6, §8.7 により、クラスの初期化時に static 初期化子（と static フィールド初期化子）が
+    テキスト順に 1 度だけ実行される。ここでは static { "A" } → static { "C" } の順で "AC" が出力される。
+    その後 main が始まり "-" を出力。new Init() ではインスタンス生成の都度、インスタンス初期化子 { "B" } →
+    コンストラクタ本体 "D" の順に実行される（JLS §12.5）。したがって "-BD-BD" が続き、全体で "AC-BD-BD" となる。
+  sources:
+    - label: "JLS §8.6 Instance Initializers"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.6"
+    - label: "JLS §8.7 Static Initializers"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.7"
+    - label: "JLS §12.5 Creation of New Class Instances"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.5"
+
+- id: cls-006
+  chapter: classes
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    Java のアクセス修飾子について正しい記述をすべて選びなさい。
+  choices:
+    - text: "アクセス修飾子を省略したメンバーは、同じパッケージ内のすべてのクラスからアクセスできる（package プライベート）"
+    - text: "protected メンバーは、同じパッケージのクラスおよびサブクラス（別パッケージであっても）からアクセスできる"
+    - text: "private メンバーは、同じクラス内および同じソースファイル内のトップレベルクラスからのみアクセスできる"
+    - text: "public メンバーは、クラスが可視である限りどのパッケージからでもアクセスできる"
+    - text: "トップレベルクラスには private 修飾子を付けられない"
+  answer: [0, 1, 3, 4]
+  explanation: |
+    JLS §6.6 によれば、省略時は package プライベート（同一パッケージのみ）、protected は同一パッケージ＋サブクラス、
+    public はクラスが可視である限りどこからでもアクセス可能。
+    private は「同一のトップレベル型の本体」に限られ（JLS §6.6.1）、別のトップレベルクラスであれば同じソースファイル内でもアクセスできない。
+    したがって選択肢の「同じソースファイル内のトップレベルクラスからアクセスできる」は誤り。
+    トップレベルクラスに付けられるアクセス修飾子は public または省略のみで、private や protected は付けられない（JLS §8.1.1）。
+  sources:
+    - label: "JLS §6.6 Access Control"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.6"
+    - label: "JLS §8.1.1 Class Modifiers"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.1"
+
+- id: cls-007
+  chapter: classes
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードを実行した場合の出力として正しいものを選びなさい。
+  code: |
+    public class Counter {
+        static int shared = 0;
+        int own = 0;
+
+        void inc() {
+            shared++;
+            own++;
+        }
+
+        public static void main(String[] args) {
+            Counter a = new Counter();
+            Counter b = new Counter();
+            a.inc();
+            a.inc();
+            b.inc();
+            System.out.println(a.own + "," + b.own + "," + Counter.shared);
+        }
+    }
+  choices:
+    - text: "3,3,3"
+    - text: "2,1,3"
+    - text: "2,1,1"
+    - text: "3,1,3"
+  answer: [1]
+  explanation: |
+    JLS §8.3.1.1 により、static フィールドはクラスにつき 1 つだけ存在し、すべてのインスタンスで共有される。
+    一方インスタンスフィールドはインスタンスごとに別の記憶領域を持つ。
+    a.inc() を 2 回呼ぶと a.own は 2、b.inc() を 1 回呼ぶと b.own は 1、
+    shared は a・b 共通で合計 3 回加算されるため 3 となり、結果は "2,1,3"。
+  sources:
+    - label: "JLS §8.3.1.1 static Fields"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.3.1.1"
+    - label: "JLS §8.3 Field Declarations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.3"
+
+- id: cls-008
+  chapter: classes
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: multiple
+  stem: |
+    次のコードをコンパイルしたときに発生するコンパイルエラーの原因としてあてはまるものをすべて選びなさい。
+  code: |
+    public class Util {
+        int value = 10;
+        static int count = 0;
+
+        static void show() {
+            System.out.println(this.value);
+            System.out.println(count);
+            value++;
+        }
+    }
+  choices:
+    - text: "static メソッド内で this を参照している"
+    - text: "static メソッド内で static フィールド count を参照している"
+    - text: "static メソッド内でインスタンスフィールド value を暗黙の this 経由で参照している（value++）"
+    - text: "static メソッドは戻り値型を持てないため void も不可"
+    - text: "static メソッドの名前は show にできない"
+  answer: [0, 2]
+  explanation: |
+    JLS §8.4.3.2 および §15.8.3 によれば、static メソッドのコードには this が存在しないため、
+    this を明示的に書くことも、暗黙の this を介してインスタンスメンバーにアクセスすることもできない。
+    したがって this.value はコンパイルエラーになり、value++ も暗黙の this.value++ として解決されるためエラー。
+    static フィールド count の参照は何の問題もなく合法。static メソッドは void を含め任意の戻り値型を宣言でき、
+    show という名前にも制約は無い。
+  sources:
+    - label: "JLS §8.4.3.2 static Methods"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.3.2"
+    - label: "JLS §15.8.3 this"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.8.3"
+
+- id: cls-009
+  chapter: classes
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    次のコードについて、Calc クラス内で合法にオーバーロードとして追加できる宣言をすべて選びなさい。
+  code: |
+    public class Calc {
+        int add(int a, int b) { return a + b; }
+    }
+  choices:
+    - text: "double add(int a, int b) { return a + b; }"
+    - text: "int add(int a, long b) { return (int)(a + b); }"
+    - text: "int add(int x, int y) { return x - y; }"
+    - text: "int add(int a, int b, int c) { return a + b + c; }"
+    - text: "static int add(int a, int b) { return a + b; }"
+  answer: [1, 3]
+  explanation: |
+    JLS §8.4.9 により、メソッドのオーバーロードは「同じクラス内に同じ名前のメソッドを、異なる仮引数の型または個数で宣言する」こと。
+    戻り値型・仮引数名・修飾子のみが異なる宣言は、シグネチャが同一とみなされコンパイルエラーになる。
+    したがって選択肢 1（int→double の戻り値型だけ違う）、選択肢 3（引数名だけ違う）、選択肢 5（static の有無だけ違う）は
+    既存の add(int,int) と同じシグネチャ扱いとなり不正。
+    選択肢 2（第 2 引数が long）と選択肢 4（引数が 3 個）は仮引数リストが異なるので合法なオーバーロード。
+  sources:
+    - label: "JLS §8.4.9 Overloading"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.9"
+    - label: "JLS §8.4.2 Method Signature"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.2"
+
+- id: cls-010
+  chapter: classes
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: multiple
+  stem: |
+    final 修飾子に関する次の記述のうち、正しいものをすべて選びなさい。
+  choices:
+    - text: "final インスタンスフィールドはフィールド宣言時、インスタンス初期化子、または各コンストラクタのいずれか 1 か所で必ず 1 回だけ代入しなければならない"
+    - text: "final メソッドはサブクラスでオーバーライドできない"
+    - text: "final クラスはサブクラス化できない（extends できない）"
+    - text: "final 参照型フィールドが指すオブジェクトの状態（インスタンスフィールドの値）も変更できない"
+    - text: "static final フィールドは宣言時または static 初期化子で確実に初期化されなければならない"
+  answer: [0, 1, 2, 4]
+  explanation: |
+    JLS §4.12.4 と §8.3.1.2 によれば、blank final なインスタンスフィールドは各コンストラクタで「確実に代入（definite assignment）」
+    されなければならず、しかも 1 回しか代入できない（宣言時・インスタンス初期化子・コンストラクタ本体のいずれか）。
+    JLS §8.4.3.3 により final メソッドはオーバーライド不可、JLS §8.1.1.2 により final クラスは extends 不可。
+    static final フィールドも宣言時または static 初期化子で確実に代入される必要がある（JLS §8.3.1.2）。
+    final が保証するのは「変数（参照）の再代入不可」であって、参照先オブジェクトの不変性は保証しないため、
+    選択肢 4（状態も変更できない）は誤り。
+  sources:
+    - label: "JLS §4.12.4 final Variables"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12.4"
+    - label: "JLS §8.3.1.2 final Fields"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.3.1.2"
+    - label: "JLS §8.4.3.3 final Methods"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.3.3"
+    - label: "JLS §8.1.1.2 final Classes"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.1.2"

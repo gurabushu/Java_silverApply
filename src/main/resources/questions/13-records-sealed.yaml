@@ -1,0 +1,305 @@
+- id: rec-001
+  chapter: records-sealed
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のレコード宣言について正しい記述を選びなさい。
+  code: |
+    public record Point(int x, int y) {}
+  choices:
+    - text: "x と y にアクセスするには getX() / getY() を呼び出す必要がある"
+    - text: "コンパイラが x() / y() というアクセサメソッド、equals / hashCode / toString、そして全成分を引数に取る標準コンストラクタを自動生成する"
+    - text: "レコードは可変（mutable）なので p.x = 10 のようにフィールドへ直接代入できる"
+    - text: "レコードは必ず明示的なコンストラクタを宣言しなければコンパイルエラーになる"
+  answer: [1]
+  explanation: |
+    JLS §8.10.3 および §8.10.4 により、レコード宣言は各成分に対応する private final フィールド、
+    成分と同名のアクセサメソッド（x(), y()）、全成分を取る標準コンストラクタ、
+    equals / hashCode / toString を暗黙的に提供する。アクセサは JavaBeans 形式の getX() ではなく成分名そのもの。
+    フィールドは final なので直接代入はできず、標準コンストラクタも省略できる。
+  sources:
+    - label: "JLS §8.10 Record Classes"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10"
+    - label: "JLS §8.10.3 Record Members"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10.3"
+
+- id: rec-002
+  chapter: records-sealed
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときの結果を選びなさい。
+  code: |
+    public record User(String name, int age) {}
+
+    class Test {
+        public static void main(String[] args) {
+            User u = new User("Alice", 30);
+            System.out.println(u.name() + ":" + u.age());
+        }
+    }
+  choices:
+    - text: "コンパイルエラー（レコードには明示的なアクセサが必要）"
+    - text: "コンパイルエラー（レコードは public でないため使用できない）"
+    - text: "Alice:30 と出力される"
+    - text: "実行時に NullPointerException が発生する"
+  answer: [2]
+  explanation: |
+    レコード User は成分 name, age に対する標準アクセサ u.name() と u.age() を自動生成する。
+    したがって "Alice:30" が出力される。アクセサは getXxx() ではなく成分名そのものである点に注意。
+  sources:
+    - label: "JLS §8.10.3 Record Members"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10.3"
+
+- id: rec-003
+  chapter: records-sealed
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: multiple
+  stem: |
+    Java のレコード（record）に関して正しい記述を全て選びなさい。
+  choices:
+    - text: "レコードは暗黙的に final であり、ほかのクラスからサブクラス化できない"
+    - text: "レコードは java.lang.Record を暗黙的に継承するため、ほかのクラスを extends することはできない"
+    - text: "レコードはインターフェースを implements できる"
+    - text: "レコードはインスタンスフィールドを record 成分以外にも自由に追加できる"
+    - text: "レコードは abstract 修飾子を付けられる"
+  answer: [0, 1, 2]
+  explanation: |
+    JLS §8.10 により、レコードは暗黙的に final で、暗黙的に java.lang.Record の直接のサブクラスとなるため
+    ほかのクラスを extends することはできない。インターフェースの implements は可能。
+    レコード本体にはインスタンスフィールドを追加できず（§8.10.3）、abstract 修飾子も付けられない（§8.10.1）。
+  sources:
+    - label: "JLS §8.10 Record Classes"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10"
+    - label: "JLS §8.10.3 Record Members"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10.3"
+
+- id: rec-004
+  chapter: records-sealed
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときの結果を選びなさい。
+  code: |
+    public record Range(int lo, int hi) {
+        public Range {
+            if (lo > hi) {
+                throw new IllegalArgumentException("lo > hi");
+            }
+            lo = Math.max(lo, 0);
+        }
+    }
+
+    class Test {
+        public static void main(String[] args) {
+            Range r = new Range(-5, 10);
+            System.out.println(r.lo() + "," + r.hi());
+        }
+    }
+  choices:
+    - text: "コンパイルエラー（コンパクトコンストラクタ内で引数に代入できない）"
+    - text: "-5,10 と出力される"
+    - text: "0,10 と出力される"
+    - text: "IllegalArgumentException が投げられる"
+  answer: [2]
+  explanation: |
+    JLS §8.10.5 のコンパクトコンストラクタでは、本体の末尾で各成分に対応するフィールドへの代入が暗黙的に行われる。
+    本体内で仮引数 lo に代入すると、その修正後の値がフィールド this.lo に反映される。
+    -5 は Math.max(-5, 0) により 0 に修正されるため、"0,10" が出力される。
+  sources:
+    - label: "JLS §8.10.5 Compact Record Constructors"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10.5"
+
+- id: rec-005
+  chapter: records-sealed
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のレコード宣言のうち、コンパイルエラーとなるものを選びなさい。
+  code: |
+    // A
+    public record A(int x) {
+        public A(int x) { this.x = x; }
+    }
+
+    // B
+    public record B(int x) {
+        public B { if (x < 0) throw new IllegalArgumentException(); }
+    }
+
+    // C
+    public record C(int x) {
+        public C { this.x = x; }
+    }
+
+    // D
+    public record D(int x) {
+        public D(int x, int y) { this(x); }
+    }
+  choices:
+    - text: "A"
+    - text: "B"
+    - text: "C"
+    - text: "D"
+  answer: [2]
+  explanation: |
+    C はコンパクトコンストラクタの本体で this.x への代入を書いているが、JLS §8.10.5 により
+    コンパクトコンストラクタ本体の末尾で各成分へのフィールド代入が「自動的に」行われるため、
+    本体内で this にフィールド代入を書くことは禁止されている（コンパイルエラー）。
+    A は明示的な標準コンストラクタ、B は正しいコンパクトコンストラクタ、D は委譲する非標準コンストラクタで合法。
+  sources:
+    - label: "JLS §8.10.4 Record Constructor Declarations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10.4"
+    - label: "JLS §8.10.5 Compact Record Constructors"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10.5"
+
+- id: rec-006
+  chapter: records-sealed
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    レコード本体に書けるメンバーについて正しい記述を全て選びなさい。
+  choices:
+    - text: "static フィールドと static メソッドはレコード本体に宣言できる"
+    - text: "static ファクトリメソッドをレコード本体に宣言することができる"
+    - text: "レコード成分以外のインスタンスフィールドを追加で宣言できる"
+    - text: "レコード成分と同じ名前のアクセサを自分で書いて自動生成を上書きできる"
+    - text: "レコードは instance initializer ブロック（{ ... }）を宣言できる"
+  answer: [0, 1, 3]
+  explanation: |
+    JLS §8.10.3 により、レコード本体には static フィールド・static メソッド・static イニシャライザは自由に書ける。
+    よって static ファクトリメソッドも通常のクラス同様に宣言できる。
+    成分と同名のアクセサ（返り値型が成分型のインスタンスメソッド）を明示宣言すると自動生成を上書きできる。
+    一方、追加のインスタンスフィールドやインスタンスイニシャライザはコンパイルエラーになる。
+  sources:
+    - label: "JLS §8.10.3 Record Members"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10.3"
+
+- id: rec-007
+  chapter: records-sealed
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果を選びなさい。
+  code: |
+    public record Account(String id, long balance) {
+        public Account(String id, long balance) {
+            this.id = id;
+            // this.balance への代入なし
+        }
+    }
+  choices:
+    - text: "正常にコンパイルされ、balance は 0 で初期化される"
+    - text: "コンパイルエラー（明示的な標準コンストラクタは全成分フィールドを DA（definitely assigned）にしなければならない）"
+    - text: "警告のみ出てコンパイルは成功する"
+    - text: "実行時に NullPointerException が発生する"
+  answer: [1]
+  explanation: |
+    JLS §8.10.4 により、明示的な標準コンストラクタ（canonical constructor）はすべての成分に対応するフィールドを
+    コンストラクタ終了時までに「確実に代入済み」(definitely assigned) にしなければならない。
+    this.balance への代入が欠けているためコンパイルエラーとなる。
+    なお、この代入を暗黙的に補ってくれるのはコンパクトコンストラクタ（§8.10.5）のほうである。
+  sources:
+    - label: "JLS §8.10.4 Record Constructor Declarations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10.4"
+
+- id: rec-008
+  chapter: records-sealed
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果を選びなさい。
+  code: |
+    public sealed class Shape
+        permits Circle, Square {}
+
+    public final class Circle extends Shape {}
+    public final class Square extends Shape {}
+    public final class Triangle extends Shape {}
+  choices:
+    - text: "正常にコンパイルされ、Triangle も Shape のサブクラスとなる"
+    - text: "コンパイルエラー（Triangle は permits で指定されていないため Shape を継承できない）"
+    - text: "コンパイルエラー（sealed クラスは final な直接サブクラスだけを許可できない）"
+    - text: "警告のみ発生し、コンパイルには成功する"
+  answer: [1]
+  explanation: |
+    JLS §8.1.1.2 により、sealed クラスの直接のサブクラスは permits 節に列挙された型だけに限定される。
+    Triangle は permits リストに含まれていないため、Shape を extends することはコンパイルエラーになる。
+    sealed クラスの直接サブクラスは final、sealed、non-sealed のいずれかでなければならない。
+  sources:
+    - label: "JLS §8.1.1.2 sealed, non-sealed, and final Classes"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.1.2"
+    - label: "JLS §8.1.6 Permitted Direct Subclasses"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.6"
+
+- id: rec-009
+  chapter: records-sealed
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    sealed クラス／sealed インターフェースに関して正しい記述を全て選びなさい。
+  choices:
+    - text: "sealed クラスの直接のサブクラスは final, sealed, non-sealed のいずれかでなければならない"
+    - text: "sealed インターフェースを permits で許可された型が実装する場合、その実装型は final, sealed, non-sealed のいずれかでなければならない"
+    - text: "sealed クラスと permits 対象は同じモジュール（無名モジュールの場合は同じパッケージ）に属していなければならない"
+    - text: "non-sealed 修飾子を付けたクラスは、再び自由に継承可能になる"
+    - text: "sealed クラスは必ず permits 句を書かなければコンパイルエラーになる"
+  answer: [0, 1, 2, 3]
+  explanation: |
+    JLS §8.1.1.2 により、sealed クラスの直接のサブクラスは final / sealed / non-sealed のいずれか。
+    sealed インターフェースの許可された実装型／サブインターフェースにも同じ制約がある（§9.1.1.4）。
+    permits 対象は sealed 型と同じモジュール（無名モジュールなら同じパッケージ）になければならない。
+    non-sealed を付けたクラスは密閉階層から外れ、通常のクラスとして自由に継承できる。
+    permits 句は、同じコンパイル単位に許可対象の宣言がすべて存在する場合には省略可能であるため、必須ではない。
+  sources:
+    - label: "JLS §8.1.1.2 sealed, non-sealed, and final Classes"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.1.2"
+    - label: "JLS §8.1.6 Permitted Direct Subclasses"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.6"
+    - label: "JLS §9.1.1.4 sealed and non-sealed Interfaces"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html#jls-9.1.1.4"
+
+- id: rec-010
+  chapter: records-sealed
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果を選びなさい。
+  code: |
+    public sealed interface Payment
+        permits Cash, Card, Crypto {}
+
+    record Cash(long yen) implements Payment {}
+    final class Card implements Payment {
+        private final String no;
+        Card(String no) { this.no = no; }
+    }
+    class Crypto implements Payment {
+        private final String addr;
+        Crypto(String addr) { this.addr = addr; }
+    }
+  choices:
+    - text: "正常にコンパイルされる"
+    - text: "コンパイルエラー（Crypto が final / sealed / non-sealed のいずれでもない）"
+    - text: "コンパイルエラー（レコードは sealed インターフェースを implements できない）"
+    - text: "コンパイルエラー（sealed インターフェースは record を permits できない）"
+  answer: [1]
+  explanation: |
+    JLS §9.1.1.4 により、sealed インターフェースの許可された実装型は final, sealed, non-sealed のいずれかでなければならない。
+    Crypto にはそのいずれの修飾子も付いていないためコンパイルエラーになる。
+    レコードは暗黙的に final なので Cash は許可された実装型として問題なく、Card も明示的に final であるため合法。
+  sources:
+    - label: "JLS §9.1.1.4 sealed and non-sealed Interfaces"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html#jls-9.1.1.4"
+    - label: "JLS §8.10 Record Classes"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10"

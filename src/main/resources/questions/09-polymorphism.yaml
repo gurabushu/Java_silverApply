@@ -1,0 +1,346 @@
+- id: poly-001
+  chapter: polymorphism
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときの結果として正しいものを選びなさい。
+  code: |
+    class Animal {}
+    class Dog extends Animal {}
+
+    public class Test {
+        public static void main(String[] args) {
+            Animal a = new Dog();
+            System.out.println(a.getClass().getSimpleName());
+        }
+    }
+  choices:
+    - text: "コンパイルエラー（Animal 型に Dog を代入できない）"
+    - text: "コンパイルエラー（明示的なキャストが必要）"
+    - text: "Animal と出力される"
+    - text: "Dog と出力される"
+  answer: [3]
+  explanation: |
+    サブクラス（Dog）型の参照をスーパークラス（Animal）型の変数に代入するのはアップキャストと呼ばれ、
+    JLS §5.1.5 の「拡大参照変換（widening reference conversion）」に該当して暗黙的に成立する。
+    実行時に a が指すオブジェクトの実際の型は Dog なので、getClass() は Dog クラスを返す。
+  sources:
+    - label: "JLS §5.1.5 Widening Reference Conversion"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.5"
+    - label: "JLS §5.5 Casting Contexts"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.5"
+
+- id: poly-002
+  chapter: polymorphism
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときの結果として正しいものを選びなさい。
+  code: |
+    class Animal {}
+    class Dog extends Animal {}
+    class Cat extends Animal {}
+
+    public class Test {
+        public static void main(String[] args) {
+            Animal a = new Cat();
+            Dog d = (Dog) a;
+            System.out.println(d);
+        }
+    }
+  choices:
+    - text: "コンパイルエラー（Cat を Dog にキャストできない）"
+    - text: "正常に実行され Cat@... のような文字列が出力される"
+    - text: "実行時に ClassCastException が発生する"
+    - text: "実行時に NullPointerException が発生する"
+  answer: [2]
+  explanation: |
+    Animal → Dog のダウンキャストはコンパイラーが型の階層関係を見て許容するためコンパイルは通る。
+    しかし実行時の実体は Cat であり、Dog と無関係な兄弟クラスなので、
+    JLS §5.5 のチェックに従って ClassCastException が投げられる。
+  sources:
+    - label: "JLS §5.5 Casting Contexts"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.5"
+    - label: "JLS §15.16 Cast Expressions"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.16"
+
+- id: poly-003
+  chapter: polymorphism
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときに出力される内容を選びなさい。
+  code: |
+    class Animal {}
+    class Dog extends Animal {}
+
+    public class Test {
+        public static void main(String[] args) {
+            Animal a = null;
+            System.out.println(a instanceof Animal);
+        }
+    }
+  choices:
+    - text: "true"
+    - text: "false"
+    - text: "コンパイルエラー"
+    - text: "実行時に NullPointerException が発生する"
+  answer: [1]
+  explanation: |
+    JLS §15.20.2 により、instanceof 演算子は左辺が null のときは常に false を返す。
+    例外を投げず、コンパイルも通る点が特徴。
+    「null は何の型でもない」と覚えるのが定石。
+  sources:
+    - label: "JLS §15.20.2 The instanceof Operator"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.20.2"
+
+- id: poly-004
+  chapter: polymorphism
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果として正しいものを選びなさい。
+  code: |
+    class Animal {
+        Animal reproduce() { return new Animal(); }
+    }
+    class Dog extends Animal {
+        @Override
+        Dog reproduce() { return new Dog(); }
+    }
+  choices:
+    - text: "コンパイルエラー（オーバーライドでは戻り値型を変更できない）"
+    - text: "コンパイルエラー（@Override を付けるには public が必要）"
+    - text: "正常にコンパイルされる（共変戻り値型）"
+    - text: "警告は出るがコンパイルは成功する"
+  answer: [2]
+  explanation: |
+    JLS §8.4.5 および §8.4.8.3 によれば、オーバーライドする側の戻り値型が
+    オーバーライドされる側の戻り値型のサブタイプである場合、共変戻り値型（covariant return type）として許容される。
+    Dog は Animal のサブタイプなので、Dog reproduce() は Animal reproduce() を正しくオーバーライドできる。
+  sources:
+    - label: "JLS §8.4.5 Method Return Type"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.5"
+    - label: "JLS §8.4.8.3 Requirements in Overriding and Hiding"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.8.3"
+
+- id: poly-005
+  chapter: polymorphism
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときに出力される内容を選びなさい。
+  code: |
+    class Animal {
+        String sound() { return "generic"; }
+    }
+    class Dog extends Animal {
+        @Override
+        String sound() { return "bark"; }
+    }
+
+    public class Test {
+        public static void main(String[] args) {
+            Animal a = new Dog();
+            System.out.println(a.sound());
+        }
+    }
+  choices:
+    - text: "generic"
+    - text: "bark"
+    - text: "コンパイルエラー"
+    - text: "実行時に ClassCastException"
+  answer: [1]
+  explanation: |
+    インスタンスメソッドの呼び出しは実行時の実体の型（dynamic type）で決まる。
+    JLS §15.12.4.4 の「動的メソッドルックアップ（dynamic method lookup）」により、
+    参照変数の型は Animal でも、実体が Dog であれば Dog#sound() が呼ばれるため "bark" が出力される。
+  sources:
+    - label: "JLS §15.12.4.4 Locate Method to Invoke"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12.4.4"
+    - label: "JLS §8.4.8 Inheritance, Overriding, and Hiding"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.8"
+
+- id: poly-006
+  chapter: polymorphism
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときに出力される内容を選びなさい。
+  code: |
+    class Parent {
+        String name = "parent";
+        String greet() { return "hello from " + name; }
+    }
+    class Child extends Parent {
+        String name = "child";
+    }
+
+    public class Test {
+        public static void main(String[] args) {
+            Parent p = new Child();
+            System.out.println(p.name + "," + p.greet());
+        }
+    }
+  choices:
+    - text: "child,hello from child"
+    - text: "parent,hello from parent"
+    - text: "parent,hello from child"
+    - text: "child,hello from parent"
+  answer: [1]
+  explanation: |
+    フィールドアクセスは JLS §15.11 によって「参照変数の静的な型」で解決される（シャドーイング、§8.3.1.1）。
+    p は Parent 型で宣言されているので p.name は Parent#name の "parent" を返す。
+    さらに greet() はオーバーライドされていないため Parent#greet() が走り、その中の name もコンパイル時に Parent#name に結び付く。
+    結果として両方とも parent が使われる。
+  sources:
+    - label: "JLS §8.3.1.1 Field Modifiers (Shadowing)"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.3.1.1"
+    - label: "JLS §15.11 Field Access Expressions"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.11"
+
+- id: poly-007
+  chapter: polymorphism
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    @Override アノテーションに関する記述として正しいものを全て選びなさい。
+  choices:
+    - text: "@Override を付けたメソッドがスーパークラスやインタフェースのメソッドを実際にオーバーライドしていない場合、コンパイルエラーになる"
+    - text: "@Override は実行時に動的ディスパッチの対象メソッドを決定するために使われる"
+    - text: "@Override を付けないとオーバーライドが成立しない"
+    - text: "インタフェースの abstract メソッドを実装するメソッドにも @Override を付けられる"
+    - text: "@Override を付けると static メソッドもインスタンスメソッドと同じくオーバーライドできるようになる"
+  answer: [0, 3]
+  explanation: |
+    @Override は JLS §9.6.4.4 で定義されるコンパイル時のみのマーカーで、
+    オーバーライドしていないメソッドに付けるとコンパイルエラーになる「タイプミスの検知」が主目的である。
+    実行時の動作には一切影響しない（動的ディスパッチの可否はアノテーションではなく通常のオーバーライドの規則で決まる）。
+    @Override を付けなくてもオーバーライドは成立する。
+    インタフェースの抽象メソッドを実装する場合にも付けられる（JLS §9.6.4.4 で明記されている）。
+    static メソッドはオーバーライドではなくメソッド隠蔽（hiding）であり、@Override の有無とは関係ない。
+  sources:
+    - label: "JLS §9.6.4.4 @Override"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html#jls-9.6.4.4"
+    - label: "JLS §8.4.8 Inheritance, Overriding, and Hiding"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.8"
+
+- id: poly-008
+  chapter: polymorphism
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときに出力される内容を選びなさい。
+  code: |
+    class Parent {
+        static String who() { return "Parent"; }
+    }
+    class Child extends Parent {
+        static String who() { return "Child"; }
+    }
+
+    public class Test {
+        public static void main(String[] args) {
+            Parent p = new Child();
+            System.out.println(p.who());
+        }
+    }
+  choices:
+    - text: "Parent"
+    - text: "Child"
+    - text: "コンパイルエラー（static メソッドはオーバーライドできない）"
+    - text: "実行時エラー"
+  answer: [0]
+  explanation: |
+    static メソッドはオーバーライド（override）ではなく「隠蔽（hiding）」であり、JLS §8.4.8.2 に規定される。
+    静的メソッドの呼び出しは「参照変数の静的な型」で解決されるため、p の型（Parent）の who() が呼ばれて "Parent" が出力される。
+    コンパイル・実行とも成功するので選択肢 3 は誤り。
+    インスタンス参照 p から static メソッドを呼べるが、実質的には Parent.who() と同じ意味であり、警告の対象となる。
+  sources:
+    - label: "JLS §8.4.8.2 Hiding (by Class Methods)"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.8.2"
+    - label: "JLS §15.12.4.4 Locate Method to Invoke"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12.4.4"
+
+- id: poly-009
+  chapter: polymorphism
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: multiple
+  stem: |
+    equals メソッドと hashCode メソッドの契約に関する記述として正しいものを全て選びなさい。
+  choices:
+    - text: "equals が true を返す 2 つのオブジェクトは、同じ hashCode を返さなければならない"
+    - text: "hashCode が同じ 2 つのオブジェクトは、必ず equals が true を返さなければならない"
+    - text: "equals をオーバーライドしたら、hashCode もオーバーライドするのが契約上の義務である"
+    - text: "equals の引数が null のとき、true を返しても仕様上許される"
+    - text: "equals は推移的（a.equals(b) かつ b.equals(c) ならば a.equals(c)）でなければならない"
+  answer: [0, 2, 4]
+  explanation: |
+    Object クラスの Javadoc に明示される契約は次のとおり。
+    (1) equals が true を返すオブジェクト同士は hashCode も等しい（逆は成立しない）。
+    (2) equals は反射律・対称律・推移律・一貫性を満たし、null に対しては必ず false を返す必要がある。
+    (3) equals をオーバーライドしたら hashCode も必ずオーバーライドすること（さもないとハッシュコレクションで壊れる）。
+    選択肢 2 の「hashCode が同じなら equals も true」は偽（ハッシュ衝突の存在があるため）。
+    選択肢 4 の「null に対して true を返しても良い」は契約違反。
+  sources:
+    - label: "Java SE 21 API: Object.equals(Object)"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)"
+    - label: "Java SE 21 API: Object.hashCode()"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()"
+
+- id: poly-010
+  chapter: polymorphism
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードはそれぞれ別パッケージに配置されている。
+    package a; の Parent クラスに protected メソッド speak() があり、
+    package b; の Child クラス（Parent を継承）のインスタンスメソッドから以下のように呼び出している。
+    コンパイルが通るのはどれか。
+  code: |
+    // ---- package a ----
+    package a;
+    public class Parent {
+        protected void speak() {}
+    }
+
+    // ---- package b ----
+    package b;
+    import a.Parent;
+    public class Child extends Parent {
+        void test(Parent p, Child c) {
+            this.speak();   // (1)
+            c.speak();      // (2)
+            p.speak();      // (3)
+            super.speak();  // (4)
+        }
+    }
+  choices:
+    - text: "(1) と (4) のみ"
+    - text: "(1)(2)(4) の 3 つ"
+    - text: "(1)(2)(3)(4) 全て"
+    - text: "(3) のみコンパイルエラーで、他はすべて通る"
+  answer: [1]
+  explanation: |
+    JLS §6.6.2 の「protected メンバーのアクセス規則」は、別パッケージからの protected 参照において
+    「参照式の静的な型が、アクセス元クラスまたはそのサブクラスであること」を要求する。
+    - (1) this は Child 型なので OK。
+    - (2) c は Child 型なので OK。
+    - (3) p は Parent 型（アクセス元 Child のスーパークラス）なので別パッケージからはアクセス不可、コンパイルエラー。
+    - (4) super 呼び出しは JLS §6.6.2 の対象外として常に許される（親クラスのメンバー呼び出しの明示的形式）。
+    よって (1)(2)(4) が通り、(3) のみ失敗する。
+  sources:
+    - label: "JLS §6.6.2 Details on protected Access"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.6.2"
+    - label: "JLS §6.6.1 Determining Accessibility"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.6.1"

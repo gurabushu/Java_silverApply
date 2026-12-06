@@ -1,0 +1,321 @@
+- id: array-001
+  chapter: arrays
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: multiple
+  stem: |
+    次の配列宣言のうち、合法なものを全て選びなさい。
+  choices:
+    - text: "int[] a;"
+    - text: "int a[];"
+    - text: "int[] b[];"
+    - text: "int[5] c;"
+    - text: "[]int d;"
+  answer: [0, 1, 2]
+  explanation: |
+    JLS §10.2 により、配列型は要素型の後ろに角括弧を付けて表す。
+    角括弧は型名の直後（int[] a）でも変数名の直後（int a[]）でも書けて、両方を混ぜた int[] b[] も合法（int[][] b と等価）。
+    配列宣言の角括弧の中に長さを書くことは文法上できず（int[5] c は不正。長さは生成式 new int[5] で指定する）、
+    [] を型名の前に置く [] int d も文法違反。
+  sources:
+    - label: "JLS §10.2 Array Variables"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.2"
+    - label: "JLS §10.1 Array Types"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.1"
+
+- id: array-002
+  chapter: arrays
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイル・実行した結果を選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            int[] a = new int[3];
+            System.out.println(a[0] + "," + a[1] + "," + a[2]);
+        }
+    }
+  choices:
+    - text: "コンパイルエラー（配列要素が未初期化）"
+    - text: "実行時エラー（NullPointerException）"
+    - text: "0,0,0 と出力"
+    - text: "予測不能な値を出力"
+  answer: [2]
+  explanation: |
+    JLS §10.3 および §4.12.5 により、new によって生成された配列の各要素は型既定値で初期化される。
+    int の既定値は 0 なので、new int[3] の全要素は 0 となる。参照型であれば null、boolean であれば false となる。
+  sources:
+    - label: "JLS §10.3 Array Creation"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.3"
+    - label: "JLS §4.12.5 Initial Values of Variables"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12.5"
+
+- id: array-003
+  chapter: arrays
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイル・実行した結果を選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            int[] a = {10, 20, 30, 40};
+            System.out.println(a.length());
+        }
+    }
+  choices:
+    - text: "4 と出力"
+    - text: "3 と出力"
+    - text: "コンパイルエラー（length はメソッドではなくフィールド）"
+    - text: "実行時エラー"
+  answer: [2]
+  explanation: |
+    JLS §10.7 により、配列には final な public フィールド length があり、要素数を保持する。
+    length はメソッドではないので、a.length と書くべきであり、a.length() はコンパイルエラーとなる。
+    なお String では length() メソッド、Collection では size() メソッドを使うが、配列はフィールド length である点を区別すること。
+  sources:
+    - label: "JLS §10.7 Array Members"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.7"
+
+- id: array-004
+  chapter: arrays
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    次の配列生成・初期化のうち、合法なものを全て選びなさい。
+  choices:
+    - text: "int[] a = new int[]{1, 2, 3};"
+    - text: "int[] b = {1, 2, 3};"
+    - text: "int[] c = new int[3]{1, 2, 3};"
+    - text: "int[] d; d = {1, 2, 3};"
+    - text: "int[] e = new int[]{};"
+  answer: [0, 1, 4]
+  explanation: |
+    JLS §10.6 により、配列初期化子 { ... } は 2 通りの文脈でのみ使える。
+    （1）宣言時の初期化子として（int[] b = {1,2,3};）
+    （2）配列生成式に組み合わせて（new int[]{1,2,3}）
+    配列生成式で明示的な長さと初期化子を同時に指定する new int[3]{1,2,3} は不正。
+    また、宣言から分離した代入 d = {1,2,3}; も不正（右辺は配列生成式でなければならない）。
+    空の初期化子 new int[]{} は長さ 0 の配列として合法。
+  sources:
+    - label: "JLS §10.6 Array Initializers"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.6"
+    - label: "JLS §15.10.1 Array Creation Expressions"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.10.1"
+
+- id: array-005
+  chapter: arrays
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイル・実行した結果を選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            int[][] a = new int[3][];
+            a[0] = new int[]{1, 2};
+            a[1] = new int[]{10, 20, 30};
+            System.out.println(a.length + "," + a[0].length + "," + a[2]);
+        }
+    }
+  choices:
+    - text: "3,2,null"
+    - text: "3,2,0"
+    - text: "コンパイルエラー（int[3][] は不正）"
+    - text: "実行時エラー（a[2] が未初期化で NullPointerException）"
+  answer: [0]
+  explanation: |
+    JLS §10.3 および §15.10.1 により、多次元配列生成では「最も外側の次元から連続して」長さを与えればよく、
+    内側の次元は省略できる（new int[3][] は合法）。
+    外側 a の長さは 3、a[0] は要素数 2 の int 配列を指し、a[2] は代入されていないので配列要素の既定値である null のまま。
+    println は null でも例外にはならず "null" と出力する。
+  sources:
+    - label: "JLS §10.3 Array Creation"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.3"
+    - label: "JLS §15.10.1 Array Creation Expressions"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.10.1"
+    - label: "JLS §10.2 Array Variables"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.2"
+
+- id: array-006
+  chapter: arrays
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイル・実行した結果を選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            String[] s = {"a", "b", "c"};
+            Object[] o = s;
+            o[1] = Integer.valueOf(42);
+            System.out.println(o[1]);
+        }
+    }
+  choices:
+    - text: "42 と出力"
+    - text: "b と出力"
+    - text: "コンパイルエラー（Object[] に String[] は代入できない）"
+    - text: "実行時に ArrayStoreException が発生"
+  answer: [3]
+  explanation: |
+    JLS §10.1 と §4.10.3 により、配列型には共変（covariance）があり、String は Object のサブタイプなので String[] は Object[] に代入できる。
+    一方で JLS §10.5 により、配列要素への代入は実行時に要素型と実際の値の型を照合し、互換性がなければ ArrayStoreException をスローする。
+    実際の配列は String[] なので Integer を格納しようとした時点で ArrayStoreException。
+  sources:
+    - label: "JLS §10.5 Array Store Exception"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.5"
+    - label: "JLS §4.10.3 Subtyping among Array Types"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.10.3"
+    - label: "JLS §10.1 Array Types"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.1"
+
+- id: array-007
+  chapter: arrays
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイル・実行した結果を選びなさい。
+  code: |
+    import java.util.Arrays;
+    public class Test {
+        public static void main(String[] args) {
+            int[] a = {5, 2, 8, 1, 9, 3};
+            Arrays.sort(a);
+            int idx = Arrays.binarySearch(a, 8);
+            System.out.println(idx + "," + a[0] + "," + a[a.length - 1]);
+        }
+    }
+  choices:
+    - text: "4,1,9"
+    - text: "2,5,3"
+    - text: "4,5,3"
+    - text: "コンパイルエラー"
+  answer: [0]
+  explanation: |
+    Arrays.sort(int[]) は配列を昇順に並べ替える（破壊的操作）。ソート後は {1,2,3,5,8,9} となる。
+    Arrays.binarySearch(int[], int) はソート済み配列に対して二分探索を行い、見つかった場合はその添字を返す。
+    8 は添字 4 に位置する。a[0]=1、a[a.length-1]=9 となる。
+  sources:
+    - label: "java.util.Arrays"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html"
+    - label: "Arrays.sort(int[])"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html#sort(int%5B%5D)"
+    - label: "Arrays.binarySearch(int[], int)"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html#binarySearch(int%5B%5D,int)"
+
+- id: array-008
+  chapter: arrays
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードをコンパイル・実行した結果を選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            int[] a = {1, 2, 3};
+            try {
+                System.out.println(a[-1]);
+            } catch (RuntimeException e) {
+                System.out.println(e.getClass().getSimpleName());
+            }
+        }
+    }
+  choices:
+    - text: "3（末尾要素）と出力"
+    - text: "0（既定値）と出力"
+    - text: "ArrayIndexOutOfBoundsException と出力"
+    - text: "NegativeArraySizeException と出力"
+  answer: [2]
+  explanation: |
+    JLS §15.10.4 により、配列アクセスの添字が負のとき、または length 以上のときは ArrayIndexOutOfBoundsException をスローする。
+    Java の配列には Python のような負の添字（末尾からの参照）はない。
+    NegativeArraySizeException は負のサイズで配列を生成しようとした場合（new int[-1] など）に発生する別の例外。
+  sources:
+    - label: "JLS §15.10.4 Array Access"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.10.4"
+    - label: "JLS §10.4 Array Access"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.4"
+    - label: "ArrayIndexOutOfBoundsException"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ArrayIndexOutOfBoundsException.html"
+
+- id: array-009
+  chapter: arrays
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードをコンパイル・実行した結果を選びなさい。
+  code: |
+    import java.util.Arrays;
+    import java.util.List;
+    public class Test {
+        public static void main(String[] args) {
+            Integer[] a = {1, 2, 3};
+            List<Integer> list = Arrays.asList(a);
+            a[0] = 99;
+            list.set(1, 42);
+            System.out.println(list.get(0) + "," + a[1]);
+        }
+    }
+  choices:
+    - text: "1,2"
+    - text: "99,2"
+    - text: "99,42"
+    - text: "実行時に UnsupportedOperationException"
+  answer: [2]
+  explanation: |
+    Arrays.asList は元配列を内部にそのまま保持する「固定長リストビュー」を返す（Javadoc の規定）。
+    したがって a[0]=99 の変更は list.get(0) に反映され、list.set(1,42) の変更は a[1] に反映される（値の共有）。
+    set は「固定長」のうちで要素置換は許されるので UnsupportedOperationException にはならない（add/remove は不可）。
+    よって出力は 99,42 となる。
+  sources:
+    - label: "Arrays.asList(T...)"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html#asList(T...)"
+    - label: "java.util.Arrays"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html"
+
+- id: array-010
+  chapter: arrays
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイル・実行した結果を選びなさい。
+  code: |
+    import java.util.Arrays;
+    public class Test {
+        public static void main(String[] args) {
+            int[] src = {10, 20, 30, 40, 50};
+            int[] c1 = Arrays.copyOf(src, 3);
+            int[] c2 = Arrays.copyOf(src, 7);
+            int[] c3 = Arrays.copyOfRange(src, 2, 4);
+            System.out.println(c1.length + "," + c2.length + "," + c2[6] + "," + c3[0] + "," + c3[1]);
+        }
+    }
+  choices:
+    - text: "3,7,0,30,40"
+    - text: "3,5,0,30,40"
+    - text: "3,7,50,20,30"
+    - text: "実行時に ArrayIndexOutOfBoundsException"
+  answer: [0]
+  explanation: |
+    Arrays.copyOf(src, newLength) は長さ newLength の新しい配列を返す。元より短ければ末尾が切り捨てられ、長ければ末尾は型既定値（int なら 0）で埋められる。
+    よって c1 は {10,20,30}（length=3）、c2 は {10,20,30,40,50,0,0}（length=7、c2[6]=0）。
+    Arrays.copyOfRange(src, from, to) は添字 from 以上 to 未満の要素を含む新しい配列を返す（to は exclusive）。
+    よって c3 は {30,40}、c3[0]=30、c3[1]=40。
+  sources:
+    - label: "Arrays.copyOf(int[], int)"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html#copyOf(int%5B%5D,int)"
+    - label: "Arrays.copyOfRange(int[], int, int)"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html#copyOfRange(int%5B%5D,int,int)"
+    - label: "java.util.Arrays"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html"

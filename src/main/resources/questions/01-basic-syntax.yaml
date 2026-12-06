@@ -69,3 +69,186 @@
       url: "https://docs.oracle.com/en/java/javase/21/core/sequenced-collections.html"
     - label: "Java SE 21 Core Libraries"
       url: "https://docs.oracle.com/en/java/javase/21/docs/api/index.html"
+
+- id: syntax-004
+  chapter: basic-syntax
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコメントの説明として正しいものを選びなさい。
+  code: |
+    // これは行末コメント
+    /* これは
+       伝統的コメント */
+    /** これは Javadoc コメント */
+  choices:
+    - text: "// と /* */ はネスト可能であり、/* /* */ */ と書ける"
+    - text: "// は行末までのコメント、/* */ は伝統的コメント、/** */ は Javadoc 用の伝統的コメントの一種である"
+    - text: "/** */ は Java 言語仕様に定義されておらず、無視される"
+    - text: "// コメントは複数行にまたがって記述できる"
+  answer: [1]
+  explanation: |
+    JLS §3.7 によると、Java には行末コメント（EndOfLineComment, //）と伝統的コメント（TraditionalComment, /* */）の 2 種類があり、
+    /** で始まる形式は Javadoc として扱われる伝統的コメントの一種である。
+    伝統的コメントはネスト不可であり、// は 1 行内でのみ有効。
+  sources:
+    - label: "JLS §3.7 Comments"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.7"
+
+- id: syntax-005
+  chapter: basic-syntax
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    以下のソースコードをファイル名 Hello.java に保存してコンパイルした場合、どうなるか選びなさい。
+  code: |
+    public class Greeting {
+        public static void main(String[] args) {
+            System.out.println("Hi");
+        }
+    }
+  choices:
+    - text: "正常にコンパイルされ Greeting.class が生成される"
+    - text: "コンパイルエラー（public クラス名とソースファイル名が一致しない）"
+    - text: "警告は出るがコンパイルは成功する"
+    - text: "実行時に ClassNotFoundException となる"
+  answer: [1]
+  explanation: |
+    JLS §7.3 に従い、トップレベルの public 型を含むコンパイル単位（ソースファイル）は
+    その public 型の単純名と同じ名前（拡張子 .java を除く）でなければならない。
+    よって public class Greeting は Greeting.java に保存する必要がある。
+  sources:
+    - label: "JLS §7.3 Compilation Units"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.3"
+
+- id: syntax-006
+  chapter: basic-syntax
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のソースファイルをコンパイルしたときの結果として正しいものを選びなさい。
+  code: |
+    import java.util.List;
+    package com.example.app;
+
+    public class App {
+        public static void main(String[] args) {
+            System.out.println("ok");
+        }
+    }
+  choices:
+    - text: "正常にコンパイル・実行される"
+    - text: "コンパイルエラー（package 宣言は import 宣言より前になければならない）"
+    - text: "コンパイルエラー（package 宣言はクラス宣言の中に書く必要がある）"
+    - text: "警告のみ発生し、コンパイルには成功する"
+  answer: [1]
+  explanation: |
+    JLS §7.3 によれば、コンパイル単位は「省略可能な package 宣言」「0 個以上の import 宣言」「0 個以上の型宣言」の順に記述する必要がある。
+    package 宣言が import より後にあるこの例は構文違反となり、コンパイルエラー。
+  sources:
+    - label: "JLS §7.3 Compilation Units"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.3"
+    - label: "JLS §7.4 Package Declarations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.4"
+
+- id: syntax-007
+  chapter: basic-syntax
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    import 文について正しい記述を全て選びなさい。
+  choices:
+    - text: "import java.util.*; は java.util パッケージの型を単純名で参照できるようにする（型インポート・オン・ディマンド宣言）"
+    - text: "import static java.lang.Math.PI; は PI を単純名で参照できるようにする（単一静的インポート宣言）"
+    - text: "import java.util.*; は java.util の下位パッケージ（例えば java.util.concurrent）の型も単純名で参照可能にする"
+    - text: "import 宣言は package 宣言より前に記述しなければならない"
+    - text: "static import を使うと、static メンバーを単純名で呼び出せる"
+  answer: [0, 1, 4]
+  explanation: |
+    JLS §7.5 によると、型インポート・オン・ディマンド（例: java.util.*）は指定パッケージ直下の型のみが対象で、下位パッケージは含まれない。
+    import 宣言は package 宣言の後、型宣言の前に書く。static import は static メンバーを単純名で呼び出す仕組み。
+  sources:
+    - label: "JLS §7.5 Import Declarations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.5"
+    - label: "JLS §7.5.2 Type-Import-on-Demand Declarations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.5.2"
+    - label: "JLS §7.5.3 Single-Static-Import Declarations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.5.3"
+
+- id: syntax-008
+  chapter: basic-syntax
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    次のうち、Java の「キーワード（予約語）」として識別子に使用できないものを全て選びなさい。
+  choices:
+    - text: "goto"
+    - text: "const"
+    - text: "var"
+    - text: "yield"
+    - text: "null"
+  answer: [0, 1]
+  explanation: |
+    JLS §3.9 では goto と const は「未使用」ながらもキーワードとして予約されており、識別子に使えない。
+    var と yield は「コンテキスト依存のキーワード（contextual keyword）」で、特定の文脈以外では通常の識別子として使える。
+    null は Keyword ではなく NullLiteral（§3.10.8）であり、識別子として使用できない点は同じだがキーワードには分類されない。
+  sources:
+    - label: "JLS §3.9 Keywords"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.9"
+    - label: "JLS §3.10.8 The Null Literal"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.8"
+
+- id: syntax-009
+  chapter: basic-syntax
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のうち、char リテラルとして正しくコンパイルできるものを選びなさい。
+  choices:
+    - text: "char c = '\\q';"
+    - text: "char c = '\\101';"
+    - text: "char c = '\\u000A';"
+    - text: "char c = '\\x41';"
+  answer: [1]
+  explanation: |
+    JLS §3.10.6 に定義される正しいエスケープシーケンスは \\b \\s \\t \\n \\f \\r \\" \\' \\\\ および 8 進エスケープ（\\0〜\\377）のみ。
+    \\q や \\x41 のような形式は無効でコンパイルエラーになる。
+    \\u000A は Unicode エスケープだが §3.3 により行終端子（LF）に変換されるため、1 行の char リテラル内では行の区切りと解釈され
+    'char c = ' の後で改行となりコンパイルエラーとなる。
+    \\101 は 8 進エスケープで文字 'A'（0x41）を表し、これだけが有効な char リテラル。
+  sources:
+    - label: "JLS §3.10.6 Escape Sequences for Character and String Literals"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.6"
+    - label: "JLS §3.3 Unicode Escapes"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.3"
+
+- id: syntax-010
+  chapter: basic-syntax
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    数値リテラル中のアンダースコア（_）の使い方として、コンパイルが通るものを全て選びなさい。
+  choices:
+    - text: "int a = 1_000_000;"
+    - text: "int b = _1000;"
+    - text: "int c = 1000_;"
+    - text: "double d = 3.14_15;"
+    - text: "int e = 0x_FF;"
+  answer: [0, 3]
+  explanation: |
+    JLS §3.10.1 により、アンダースコアは数値リテラルの数字と数字の「間」にのみ置ける。
+    先頭・末尾・基数指定子（0x など）の直後・小数点の直前直後にはアンダースコアを置けない。
+    1_000_000 と 3.14_15 はいずれも数字と数字の間にあるため合法。
+    _1000 は識別子として扱われ数値ではなく、1000_ は末尾、0x_FF は基数指定子直後で不正。
+  sources:
+    - label: "JLS §3.10.1 Integer Literals"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.1"
+    - label: "JLS §3.10.2 Floating-Point Literals"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.2"

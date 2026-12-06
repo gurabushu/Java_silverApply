@@ -1,0 +1,359 @@
+- id: pat-001
+  chapter: pattern-matching
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            Object obj = "Hello";
+            if (obj instanceof String s) {
+                System.out.println(s.length());
+            } else {
+                System.out.println("not string");
+            }
+        }
+    }
+  choices:
+    - text: "5"
+    - text: "not string"
+    - text: "コンパイルエラー（instanceof の後にパターン変数は書けない）"
+    - text: "実行時に ClassCastException が発生する"
+  answer: [0]
+  explanation: |
+    instanceof パターン（JLS §14.30, §15.20.2）は SE 16 で正式機能となり、SE 17 と SE 21 の両方で使用できる。
+    obj instanceof String s は、obj が String であれば true を返し、同時にパターン変数 s に String へキャスト済みの値を束縛する。
+    よって s.length() は "Hello".length() の 5 を出力する。
+  sources:
+    - label: "JLS §15.20.2 Relational Operator instanceof"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.20.2"
+    - label: "JLS §14.30 Patterns"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.30"
+
+- id: pat-002
+  chapter: pattern-matching
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果として正しいものを選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            Object obj = 123;
+            if (obj instanceof Integer n) {
+                System.out.println(n * 2);
+            }
+            System.out.println(n);
+        }
+    }
+  choices:
+    - text: "246 と 123 が出力される"
+    - text: "246 のみ出力される"
+    - text: "コンパイルエラー（if の外では n がスコープ外）"
+    - text: "実行時に NullPointerException"
+  answer: [2]
+  explanation: |
+    instanceof で導入されるパターン変数のスコープは「パターンマッチが真と確定した範囲」に限られる（JLS §6.3.1）。
+    通常の if (obj instanceof Integer n) { ... } では、n は if 本体の中でのみ可視で、
+    if を抜けた場所では未宣言となるためコンパイルエラー。
+  sources:
+    - label: "JLS §6.3.1 Scope for Pattern Variables in Expressions"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.3.1"
+    - label: "JLS §14.30 Patterns"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.30"
+
+- id: pat-003
+  chapter: pattern-matching
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードは正しくコンパイル・実行できるか選びなさい。
+  code: |
+    public class Test {
+        static void print(Object obj) {
+            if (!(obj instanceof String s)) {
+                System.out.println("not string");
+                return;
+            }
+            System.out.println(s.toUpperCase());
+        }
+        public static void main(String[] args) {
+            print("hello");
+        }
+    }
+  choices:
+    - text: "コンパイルエラー（否定された instanceof パターンではパターン変数が導入されない）"
+    - text: "コンパイルエラー（s は if ブロックの外では参照できない）"
+    - text: "正常にコンパイルされ HELLO が出力される"
+    - text: "正常にコンパイルされるが、実行時に ClassCastException が発生する"
+  answer: [2]
+  explanation: |
+    JLS §6.3.1 に従うと、否定形 !(obj instanceof String s) の場合、「マッチが偽のとき」に return で抜ける制御フローが
+    保証されるため、パターン変数 s は if ブロックの後ろ側で有効になる。
+    よって return の後ろで s.toUpperCase() を呼べて "HELLO" が出力される。
+  sources:
+    - label: "JLS §6.3.1 Scope for Pattern Variables in Expressions"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.3.1"
+    - label: "JLS §15.20.2 Relational Operator instanceof"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.20.2"
+
+- id: pat-004
+  chapter: pattern-matching
+  versions: [SE_21]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        static String describe(Object o) {
+            return switch (o) {
+                case Integer i -> "int:" + i;
+                case String s  -> "str:" + s;
+                default        -> "other";
+            };
+        }
+        public static void main(String[] args) {
+            System.out.println(describe("hi"));
+            System.out.println(describe(42));
+            System.out.println(describe(3.14));
+        }
+    }
+  choices:
+    - text: "str:hi / int:42 / other"
+    - text: "other / other / other"
+    - text: "str:hi / int:42 / 実行時エラー"
+    - text: "コンパイルエラー（switch 式ではパターンを使用できない）"
+  answer: [0]
+  explanation: |
+    switch におけるパターンマッチ（JLS §14.11.1, JEP 441）は SE 21 で正式機能となった。
+    各 case ラベルで型パターンを使い、マッチすればパターン変数に束縛する。
+    "hi" は String、42 は Integer（オートボクシング）、3.14 は Double なので default に落ちる。
+  sources:
+    - label: "JLS §14.11.1 Switch Blocks"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11.1"
+    - label: "JLS §14.30 Patterns"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.30"
+
+- id: pat-005
+  chapter: pattern-matching
+  versions: [SE_21]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        static String classify(Object o) {
+            return switch (o) {
+                case Integer i when i > 0  -> "positive";
+                case Integer i when i < 0  -> "negative";
+                case Integer i             -> "zero";
+                default                    -> "other";
+            };
+        }
+        public static void main(String[] args) {
+            System.out.println(classify(5));
+            System.out.println(classify(-3));
+            System.out.println(classify(0));
+        }
+    }
+  choices:
+    - text: "positive / negative / zero"
+    - text: "positive / positive / zero"
+    - text: "コンパイルエラー（when はキーワードではない）"
+    - text: "コンパイルエラー（同じ型 Integer に対して複数の case を書けない）"
+  answer: [0]
+  explanation: |
+    SE 21 ではガード付き case ラベル（case ... when expression）が使える（JLS §14.11.1）。
+    when は contextual keyword で、case のパターン直後にのみキーワードとして認識される。
+    同じ型パターン Integer でも when 節が異なれば複数書けるため、支配関係のエラーにはならない。
+    結果として 5 → positive, -3 → negative, 0 → zero となる。
+  sources:
+    - label: "JLS §14.11.1 Switch Blocks"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11.1"
+    - label: "JLS §3.9 Keywords"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.9"
+
+- id: pat-006
+  chapter: pattern-matching
+  versions: [SE_21]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        record Point(int x, int y) {}
+
+        public static void main(String[] args) {
+            Object obj = new Point(3, 4);
+            if (obj instanceof Point(int x, int y)) {
+                System.out.println(x + y);
+            }
+        }
+    }
+  choices:
+    - text: "7"
+    - text: "34"
+    - text: "コンパイルエラー（record の分解パターンは instanceof では使えない）"
+    - text: "コンパイルエラー（record のコンポーネントを int で受け取ることはできない）"
+  answer: [0]
+  explanation: |
+    レコード分解パターン（record pattern, JEP 440）は SE 21 で正式機能となった（JLS §14.30.1）。
+    Point(int x, int y) は record Point の 2 コンポーネントを分解して x, y に束縛する。
+    よって 3 + 4 = 7 が出力される。
+  sources:
+    - label: "JLS §14.30.1 Kinds of Patterns"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.30.1"
+    - label: "JLS §14.30 Patterns"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.30"
+
+- id: pat-007
+  chapter: pattern-matching
+  versions: [SE_21]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        record Point(int x, int y) {}
+        record Line(Point start, Point end) {}
+
+        public static void main(String[] args) {
+            Object obj = new Line(new Point(1, 2), new Point(4, 6));
+            String s = switch (obj) {
+                case Line(Point(int x1, int y1), Point(int x2, int y2)) ->
+                    "dx=" + (x2 - x1) + ",dy=" + (y2 - y1);
+                default -> "other";
+            };
+            System.out.println(s);
+        }
+    }
+  choices:
+    - text: "dx=3,dy=4"
+    - text: "dx=4,dy=6"
+    - text: "other"
+    - text: "コンパイルエラー（分解パターンはネストして書けない）"
+  answer: [0]
+  explanation: |
+    JLS §14.30.1 で定義される分解パターンは任意の深さでネストできる。
+    Line(Point(int x1, int y1), Point(int x2, int y2)) は Line を Point×2 に、
+    さらに各 Point を (int, int) に分解する。
+    x1=1, y1=2, x2=4, y2=6 なので dx=3, dy=4 が得られる。
+  sources:
+    - label: "JLS §14.30.1 Kinds of Patterns"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.30.1"
+    - label: "JLS §14.11.1 Switch Blocks"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11.1"
+
+- id: pat-008
+  chapter: pattern-matching
+  versions: [SE_21]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果として正しいものを選びなさい。
+  code: |
+    public class Test {
+        sealed interface Shape permits Circle, Square {}
+        record Circle(double r) implements Shape {}
+        record Square(double side) implements Shape {}
+
+        static double area(Shape s) {
+            return switch (s) {
+                case Circle c -> Math.PI * c.r() * c.r();
+                case Square sq -> sq.side() * sq.side();
+            };
+        }
+        public static void main(String[] args) {
+            System.out.println(area(new Square(2)));
+        }
+    }
+  choices:
+    - text: "default を書いていないのでコンパイルエラー"
+    - text: "正常にコンパイル・実行され 4.0 が出力される"
+    - text: "sealed interface の permits に挙げた型は switch の case では使えないためコンパイルエラー"
+    - text: "実行時に MatchException が発生する"
+  answer: [1]
+  explanation: |
+    JLS §14.11.1.2 により、switch 式が「網羅性（exhaustiveness）」を満たしていればコンパイラは default を要求しない。
+    Shape は sealed で permits Circle, Square に限定されており、Circle と Square の case を列挙すれば網羅性が成立する。
+    したがってコンパイルが通り、Square(2) の面積 4.0 が出力される。
+  sources:
+    - label: "JLS §14.11.1.2 Exhaustive Switch Blocks"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11.1.2"
+    - label: "JLS §8.1.1.2 sealed and non-sealed Classes"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.1.2"
+
+- id: pat-009
+  chapter: pattern-matching
+  versions: [SE_21]
+  difficulty: medium
+  type: multiple
+  stem: |
+    SE 21 の switch におけるパターンマッチと null の扱いについて正しいものを全て選びなさい。
+  code: |
+    static String describe(Object o) {
+        return switch (o) {
+            case null      -> "null";
+            case String s  -> "str";
+            default        -> "other";
+        };
+    }
+  choices:
+    - text: "case null を書かずに switch(null) を実行すると NullPointerException が投げられる"
+    - text: "case null は case ラベルとして合法で、null を明示的にマッチできる"
+    - text: "case null, String s のように null と型パターンを組み合わせることはできない"
+    - text: "case null と case default を 1 つのラベルにまとめて case null, default と書くことができる"
+    - text: "型パターン case String s は null にマッチする"
+  answer: [0, 1, 3]
+  explanation: |
+    JLS §14.11.1 では、switch のセレクタが参照型または boxing 型でパターンを使う場合でも、
+    対象が null のときに「case null」が無い限り NullPointerException が投げられる。
+    「case null」は合法で明示的に null をハンドリングできる。
+    「case null, default」も認められ、null と他のマッチしない値を同じ分岐に流せる（組み合わせできる型パターンは null 不可）。
+    型パターン case String s は null にはマッチしないため、選択肢 4 は誤り。
+  sources:
+    - label: "JLS §14.11.1 Switch Blocks"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11.1"
+    - label: "JLS §14.11.2 The Switch Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11.2"
+
+- id: pat-010
+  chapter: pattern-matching
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果として正しいものを選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            Object obj = "abc";
+            if (obj instanceof CharSequence cs && cs instanceof String s) {
+                System.out.println(s.length());
+            }
+        }
+    }
+  choices:
+    - text: "3 が出力される"
+    - text: "コンパイルエラー（instanceof の左辺にはパターン変数を書けない）"
+    - text: "コンパイルエラー（&& の右側では cs のスコープが切れている）"
+    - text: "実行時に ClassCastException が発生する"
+  answer: [0]
+  explanation: |
+    JLS §6.3.1 により、&& の左側で導入されたパターン変数は、右側でも有効となる。
+    左辺 obj instanceof CharSequence cs で cs が束縛され、右辺の cs instanceof String s も同じスコープ内で参照できる。
+    両方の instanceof が真になった場合に限り if 本体に入るため、s.length() は "abc".length() の 3 を出力する。
+    なお instanceof の左辺は任意の参照型の式でよく、パターン変数も当然書ける。
+  sources:
+    - label: "JLS §6.3.1 Scope for Pattern Variables in Expressions"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.3.1"
+    - label: "JLS §15.20.2 Relational Operator instanceof"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.20.2"

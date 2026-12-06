@@ -1,0 +1,251 @@
+- id: str-001
+  chapter: strings
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    String の不変性（immutability）に関する次の記述のうち、正しいものを選びなさい。
+  code: |
+    String s = "hello";
+    s.concat(" world");
+    s.toUpperCase();
+    System.out.println(s);
+  choices:
+    - text: "hello world"
+    - text: "HELLO"
+    - text: "HELLO WORLD"
+    - text: "hello"
+  answer: [3]
+  explanation: |
+    String は不変（immutable）であり、concat や toUpperCase などのメソッドは元の文字列を変更せず新しい String を返す。
+    戻り値を変数に代入していないため s は元の "hello" のまま変化しない。
+  sources:
+    - label: "Javadoc java.lang.String"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+    - label: "JLS §3.10.5 String Literals"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.5"
+
+- id: str-002
+  chapter: strings
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードの実行結果として正しいものを選びなさい。
+  code: |
+    String a = "java";
+    String b = "java";
+    String c = new String("java");
+    System.out.println((a == b) + "," + (a == c) + "," + a.equals(c));
+  choices:
+    - text: "true,true,true"
+    - text: "true,false,true"
+    - text: "false,false,true"
+    - text: "true,true,false"
+  answer: [1]
+  explanation: |
+    文字列リテラルは文字列プール（string pool）に格納されるため、同じ内容のリテラル a と b は同一参照となり a == b は true。
+    new String(...) は必ず新規インスタンスを生成するため a == c は false。
+    equals は内容比較なので a.equals(c) は true。
+  sources:
+    - label: "JLS §3.10.5 String Literals"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.5"
+    - label: "Javadoc String#intern"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#intern()"
+
+- id: str-003
+  chapter: strings
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードの実行結果として正しいものを選びなさい。
+  code: |
+    System.out.println(1 + 2 + "3" + 4 + 5);
+  choices:
+    - text: "12345"
+    - text: "33345"
+    - text: "3345"
+    - text: "15"
+  answer: [2]
+  explanation: |
+    + 演算子は左から右に評価される。1 + 2 は数値加算で 3 となり、次に 3 + "3" が文字列連結となり "33" になる。
+    以降はすべて文字列連結となり "33" + 4 → "334"、"334" + 5 → "3345"。
+  sources:
+    - label: "JLS §15.18 Additive Operators"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.18"
+    - label: "JLS §15.18.1 String Concatenation Operator +"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.18.1"
+
+- id: str-004
+  chapter: strings
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードの実行結果として正しいものを選びなさい。
+  code: |
+    String s = "hello";
+    int[] arr = {1, 2, 3};
+    System.out.println(s.length() + "," + arr.length);
+  choices:
+    - text: "5,3"
+    - text: "hello,3"
+    - text: "コンパイルエラー（String には length フィールドがない）"
+    - text: "コンパイルエラー（配列には length() メソッドがない）"
+  answer: [0]
+  explanation: |
+    String は length() メソッド（括弧付き）で長さを取得する。配列は length フィールド（括弧なし）で要素数を取得する。
+    String の文字数 5 と配列要素数 3 が出力される。両者を取り違えるのは典型的な出題パターン。
+  sources:
+    - label: "Javadoc String#length"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#length()"
+    - label: "JLS §10.7 Array Members"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.7"
+
+- id: str-005
+  chapter: strings
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードの実行結果として正しいものを選びなさい。
+  code: |
+    String s = "ABCDEFG";
+    System.out.println(s.substring(2, 5));
+  choices:
+    - text: "BCD"
+    - text: "CDE"
+    - text: "CDEF"
+    - text: "BCDE"
+  answer: [1]
+  explanation: |
+    substring(beginIndex, endIndex) は beginIndex を含み、endIndex を含まない（end exclusive）。
+    インデックス 2 の 'C' から開始し、インデックス 5（'F'）の手前までの "CDE" が返される。
+  sources:
+    - label: "Javadoc String#substring(int,int)"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#substring(int,int)"
+
+- id: str-006
+  chapter: strings
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    次のコードについて、評価結果が true になる式を全て選びなさい。
+  code: |
+    String s = "Hello Java";
+  choices:
+    - text: "s.indexOf('J') == 6"
+    - text: "s.charAt(0) == 'H'"
+    - text: "s.equals(\"hello java\")"
+    - text: "s.equalsIgnoreCase(\"HELLO JAVA\")"
+    - text: "s.indexOf(\"World\") == -1"
+  answer: [0, 1, 3, 4]
+  explanation: |
+    indexOf は見つからない場合 -1 を返し、見つかった場合は 0 始まりのインデックスを返す。'J' は 6 文字目（0 始まり）にあるので 6。
+    charAt(0) は先頭文字 'H'。equals は大文字小文字を区別するので "hello java" は false。
+    equalsIgnoreCase は大文字小文字を無視して比較するため true。"World" は含まれないので indexOf は -1。
+  sources:
+    - label: "Javadoc String#indexOf(int)"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#indexOf(int)"
+    - label: "Javadoc String#equals"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#equals(java.lang.Object)"
+    - label: "Javadoc String#equalsIgnoreCase"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#equalsIgnoreCase(java.lang.String)"
+
+- id: str-007
+  chapter: strings
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のテキストブロック（text block）のうち、コンパイルエラーになるものを選びなさい。
+  choices:
+    - text: "String a = \"\"\"\nhello\"\"\";"
+    - text: "String b = \"\"\"hello\"\"\";"
+    - text: "String c = \"\"\"\n  hello\n  world\n  \"\"\";"
+    - text: "String d = \"\"\"\nline1\nline2\n\"\"\";"
+  answer: [1]
+  explanation: |
+    JLS §3.10.6 により、テキストブロックは開始デリミタ """ の直後に改行（LineTerminator）が必須。
+    "\"\"\"hello\"\"\"" のように """ の直後にすぐ文字を書くと「illegal text block open delimiter sequence」としてコンパイルエラーになる。
+    他の選択肢は開始 """ の直後に改行があり、インデント除去（incidental white space stripping）のルールに則り合法。
+  sources:
+    - label: "JLS §3.10.6 Text Blocks"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.6"
+
+- id: str-008
+  chapter: strings
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    String と StringBuilder の違いに関する記述として正しいものを選びなさい。
+  choices:
+    - text: "String も StringBuilder も不変（immutable）クラスである"
+    - text: "String は不変で、連結のたびに新しいインスタンスが生成される。StringBuilder は可変で、append で内部バッファを書き換える"
+    - text: "StringBuilder はスレッドセーフだが String はスレッドセーフではない"
+    - text: "StringBuilder の toString() は StringBuilder 自身を返す"
+  answer: [1]
+  explanation: |
+    String は不変クラスで、+ や concat による連結は内部的に新しい String インスタンスを生成する。
+    StringBuilder は可変（mutable）で append 等は内部の char 配列を変更するため、ループ内連結ではパフォーマンス面で有利。
+    StringBuilder はスレッドセーフではない（スレッドセーフ版は StringBuffer）。toString() は内容を表す新しい String を返す。
+  sources:
+    - label: "Javadoc java.lang.StringBuilder"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html"
+    - label: "Javadoc java.lang.String"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+
+- id: str-009
+  chapter: strings
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードの実行結果として正しいものを選びなさい。
+  code: |
+    String s = String.format("[%d][%s][%.2f]", 7, "abc", 3.14159);
+    System.out.println(s);
+  choices:
+    - text: "[7][abc][3.14]"
+    - text: "[7][abc][3.14159]"
+    - text: "[%d][%s][%.2f]"
+    - text: "コンパイルエラー"
+  answer: [0]
+  explanation: |
+    String.format の書式指定子は %d が 10 進整数、%s が文字列、%f が浮動小数点数を表す。
+    %.2f は小数点以下 2 桁に丸めるため 3.14159 は 3.14 として整形される。
+  sources:
+    - label: "Javadoc String#format"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#format(java.lang.String,java.lang.Object...)"
+    - label: "Javadoc java.util.Formatter"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Formatter.html"
+
+- id: str-010
+  chapter: strings
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: multiple
+  stem: |
+    通常の String リテラルとテキストブロックにおけるエスケープシーケンスの扱いに関する記述として、正しいものを全て選びなさい。
+  choices:
+    - text: "通常の String リテラル \"abc\\\"def\" の中では \" を表すのに \\\" のエスケープが必要"
+    - text: "テキストブロックの本文では、連続しない単一の \" はエスケープせずそのまま記述できる"
+    - text: "通常の String リテラルでは \\n や \\t などのエスケープが解釈される"
+    - text: "テキストブロックでは \\n や \\t などのエスケープは解釈されず、そのままの文字列として扱われる"
+    - text: "テキストブロック専用のエスケープとして \\s（空白 1 文字）や行末 \\（改行の抑制）が使える"
+  answer: [0, 1, 2, 4]
+  explanation: |
+    JLS §3.10.5 / §3.10.6 により、通常の String リテラル内では " を \\\" でエスケープする必要がある。
+    テキストブロック内では区切り文字と誤認されない限り単一の " をそのまま書ける（3 連続 """ の場合のみエスケープ必須）。
+    通常の String リテラルもテキストブロックも、\\n \\t 等の文字エスケープは同様に解釈される（選択肢 4 の記述は誤り）。
+    テキストブロック専用に導入された \\s は半角空白、行末の \\ は行継続（改行の抑制）として機能する。
+  sources:
+    - label: "JLS §3.10.5 String Literals"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.5"
+    - label: "JLS §3.10.6 Text Blocks"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.6"
+    - label: "JLS §3.10.7 Escape Sequences"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.7"

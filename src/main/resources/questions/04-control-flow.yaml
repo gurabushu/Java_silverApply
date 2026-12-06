@@ -1,0 +1,360 @@
+- id: flow-001
+  chapter: control-flow
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードを実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            int x = 10;
+            if (x > 20) {
+                System.out.println("A");
+            } else if (x > 5) {
+                System.out.println("B");
+            } else {
+                System.out.println("C");
+            }
+        }
+    }
+  choices:
+    - text: "A"
+    - text: "B"
+    - text: "C"
+    - text: "何も出力されない"
+  answer: [1]
+  explanation: |
+    JLS §14.9 により、if 文は条件式を順に評価し、最初に true となった分岐のみを実行する。
+    x = 10 は x > 20 が false、x > 5 が true であるため "B" が出力される。
+    一度どれかの分岐が実行された後、残りの else if / else は評価されない。
+  sources:
+    - label: "JLS §14.9 The if Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.9"
+
+- id: flow-002
+  chapter: control-flow
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードを実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            int n = 2;
+            switch (n) {
+                case 1:
+                    System.out.print("A");
+                case 2:
+                    System.out.print("B");
+                case 3:
+                    System.out.print("C");
+                default:
+                    System.out.print("D");
+            }
+        }
+    }
+  choices:
+    - text: "B"
+    - text: "BC"
+    - text: "BCD"
+    - text: "ABCD"
+  answer: [2]
+  explanation: |
+    JLS §14.11 の伝統的 switch 文では、一致した case ラベル以降の文が break に遭遇するまで順に実行される（フォールスルー）。
+    この例では break が無いため、case 2 から default まで順に実行され "BCD" が出力される。
+  sources:
+    - label: "JLS §14.11 The switch Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11"
+    - label: "JLS §14.11.2 The Switch Block"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11.2"
+
+- id: flow-003
+  chapter: control-flow
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードを実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            int i = 0;
+            do {
+                System.out.print(i);
+                i++;
+            } while (i < 3);
+        }
+    }
+  choices:
+    - text: "012"
+    - text: "0123"
+    - text: "123"
+    - text: "何も出力されない"
+  answer: [0]
+  explanation: |
+    JLS §14.13 により、do 文はまず本体を 1 回実行してから条件式を評価する。
+    i = 0, 1, 2 と出力され、i = 3 になると条件 i < 3 が false となってループを抜けるため "012" が出力される。
+  sources:
+    - label: "JLS §14.13 The do Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.13"
+
+- id: flow-004
+  chapter: control-flow
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードを実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            String day = "MON";
+            String result = switch (day) {
+                case "MON", "TUE", "WED", "THU", "FRI" -> "weekday";
+                case "SAT", "SUN" -> "weekend";
+                default -> "unknown";
+            };
+            System.out.println(result);
+        }
+    }
+  choices:
+    - text: "weekday"
+    - text: "weekend"
+    - text: "unknown"
+    - text: "コンパイルエラー"
+  answer: [0]
+  explanation: |
+    JLS §15.28 の switch 式では、矢印構文 `case L1, L2 -> expr` によって複数のラベルをカンマで区切ってグループ化できる。
+    矢印構文はフォールスルーしないため、"MON" に一致したラベルの右辺 "weekday" が式の値として採用され、result に代入される。
+  sources:
+    - label: "JLS §15.28 switch Expressions"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.28"
+    - label: "JLS §14.11.1 Switch Labels"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11.1"
+
+- id: flow-005
+  chapter: control-flow
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードを実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            int n = 3;
+            String s = switch (n) {
+                case 1 -> "one";
+                case 2 -> "two";
+                case 3 -> {
+                    String tmp = "th" + "ree";
+                    yield tmp;
+                }
+                default -> "other";
+            };
+            System.out.println(s);
+        }
+    }
+  choices:
+    - text: "two"
+    - text: "three"
+    - text: "other"
+    - text: "コンパイルエラー（yield は使用できない）"
+  answer: [1]
+  explanation: |
+    JLS §14.21 の yield 文は switch 式のブロック形式ラベルから値を返すために使われる。
+    `case 3 -> { ... yield tmp; }` は一時変数を組み立ててから "three" を switch 式の値として返すため、s は "three" となる。
+    yield は switch 式内でのみ使用可能なコンテキスト依存キーワード。
+  sources:
+    - label: "JLS §14.21 The yield Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.21"
+    - label: "JLS §15.28 switch Expressions"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.28"
+
+- id: flow-006
+  chapter: control-flow
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードを実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            int sum = 0;
+            outer:
+            for (int i = 1; i <= 3; i++) {
+                for (int j = 1; j <= 3; j++) {
+                    if (j == 2) continue outer;
+                    if (i == 3) break outer;
+                    sum += i * 10 + j;
+                }
+            }
+            System.out.println(sum);
+        }
+    }
+  choices:
+    - text: "11"
+    - text: "32"
+    - text: "63"
+    - text: "66"
+  answer: [1]
+  explanation: |
+    JLS §14.15 と §14.16 により、ラベル付き break/continue は指定ラベルの文に対して脱出または次の反復へ進む。
+    i=1 のとき j=1 で sum += 11（sum=11）、j=2 で continue outer により内側ループを打ち切り i++。
+    i=2 のとき j=1 で sum += 21（sum=32）、j=2 で continue outer。
+    i=3 のとき j=1 で i==3 の条件が真となり break outer によって外側ループを抜ける。
+    最終的に sum = 32 が出力される。
+  sources:
+    - label: "JLS §14.15 The break Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.15"
+    - label: "JLS §14.16 The continue Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.16"
+
+- id: flow-007
+  chapter: control-flow
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードを実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        static int f() {
+            try {
+                return 1;
+            } finally {
+                return 2;
+            }
+        }
+        public static void main(String[] args) {
+            System.out.println(f());
+        }
+    }
+  choices:
+    - text: "1"
+    - text: "2"
+    - text: "12"
+    - text: "コンパイルエラー"
+  answer: [1]
+  explanation: |
+    JLS §14.20.2 により、try ブロックが return で abrupt completion したあと finally ブロックが実行され、
+    finally 内にも return があればそちらの値が最終的なメソッドの戻り値となり、try の return は破棄される。
+    したがって f() は 2 を返し "2" が出力される。
+  sources:
+    - label: "JLS §14.20.2 Execution of try-finally and try-catch-finally"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.2"
+    - label: "JLS §14.17 The return Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.17"
+
+- id: flow-008
+  chapter: control-flow
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードを実行したときの出力として正しいものを選びなさい。
+  code: |
+    import java.util.List;
+    public class Test {
+        public static void main(String[] args) {
+            int[] arr = {1, 2, 3};
+            int total = 0;
+            for (int v : arr) {
+                total += v;
+            }
+            for (String s : List.of("a", "b")) {
+                total += s.length();
+            }
+            System.out.println(total);
+        }
+    }
+  choices:
+    - text: "6"
+    - text: "7"
+    - text: "8"
+    - text: "コンパイルエラー"
+  answer: [2]
+  explanation: |
+    JLS §14.14.2 の拡張 for 文は、配列と Iterable の両方に使用できる。
+    配列 {1,2,3} の走査で total は 6 となり、List.of("a","b") の各要素の length()（いずれも 1）を加算して total = 8 となる。
+  sources:
+    - label: "JLS §14.14.2 The enhanced for statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.14.2"
+    - label: "JLS §14.14 The for Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.14"
+
+- id: flow-009
+  chapter: control-flow
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: multiple
+  stem: |
+    switch 式（SE 14+ の矢印構文、ブロック形式含む）について正しい記述を全て選びなさい。
+  choices:
+    - text: "矢印構文 `case L -> expr;` は、一致したラベルの右辺のみを実行し、次の case へフォールスルーしない"
+    - text: "switch 式を変数に代入する場合、取り得る全ての入力値を網羅していなければコンパイルエラーになる（例えば enum や sealed 型で全ケース網羅、または default 節が必要）"
+    - text: "ブロック形式 `case L -> { ... }` の内部で値を返すには `return` 文を使う"
+    - text: "`case A, B, C -> expr;` のようにカンマで複数のラベルをまとめることができる"
+    - text: "switch 式の全てのアームの型は、共通の型に代入互換でなければならない"
+  answer: [0, 1, 3, 4]
+  explanation: |
+    JLS §15.28 により、switch 式は矢印構文でフォールスルーせず、カンマによるラベルのグループ化が可能。
+    switch 式は「値を生成する式」であるため、入力値を全て網羅（exhaustive）する必要があり、
+    enum 値の全列挙や sealed 型の全パーミット、または default 節で補わねばならない。
+    各アームの結果型は統一され、共通の型にポリ式として補正される。
+    ブロック形式から値を返すのは JLS §14.21 の yield 文であり、return 文はエンクロージングメソッドから戻ってしまうため switch 式のアーム内では使えない。
+  sources:
+    - label: "JLS §15.28 switch Expressions"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.28"
+    - label: "JLS §14.21 The yield Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.21"
+    - label: "JLS §14.11.2 The Switch Block"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11.2"
+
+- id: flow-010
+  chapter: control-flow
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードを実行したときの出力として正しいものを選びなさい。
+  code: |
+    public class Test {
+        public static void main(String[] args) {
+            int count = 0;
+            for (int i = 0; i < 5; i++) {
+                for (int j = 0; j < 5; j++) {
+                    if (j > i) break;
+                    if ((i + j) % 2 == 0) continue;
+                    count++;
+                }
+            }
+            System.out.println(count);
+        }
+    }
+  choices:
+    - text: "5"
+    - text: "6"
+    - text: "9"
+    - text: "10"
+  answer: [1]
+  explanation: |
+    JLS §14.14.1 の基本 for 文は初期化・条件・更新の三要素で構成される。
+    ラベル無しの break/continue（§14.15, §14.16）は最も内側のループにのみ作用する。
+    内側の break により j <= i の範囲だけを走査し、そのうち (i+j) が奇数となる組 (i,j) の数が count。
+    i=0: (0,0) は偶数のみ → 0 個
+    i=1: (1,0)=奇, (1,1)=偶 → 1 個
+    i=2: (2,0)=偶, (2,1)=奇, (2,2)=偶 → 1 個
+    i=3: (3,0)=奇, (3,1)=偶, (3,2)=奇, (3,3)=偶 → 2 個
+    i=4: (4,0)=偶, (4,1)=奇, (4,2)=偶, (4,3)=奇, (4,4)=偶 → 2 個
+    合計 count = 0 + 1 + 1 + 2 + 2 = 6 が出力される。
+  sources:
+    - label: "JLS §14.14.1 The basic for Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.14.1"
+    - label: "JLS §14.15 The break Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.15"
+    - label: "JLS §14.16 The continue Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.16"
