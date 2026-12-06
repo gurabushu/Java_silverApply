@@ -26,6 +26,14 @@ public class HomeRoutes {
         model.put("title", "練習を始める");
         model.put("chapters", Chapter.values());
         model.put("versions", ExamVersion.values());
+        String error = ctx.queryParam("error");
+        if ("no_match".equals(error)) {
+            model.put("errorMessage",
+                "選択した条件に該当する問題がありません。章を選び直すか、別の方式を試してください。");
+        } else if ("no_review".equals(error)) {
+            model.put("errorMessage",
+                "復習マーク対象の問題がまだありません。まず章別練習か模試を一度解いてみてください。");
+        }
         ctx.render("home.html", model);
     }
 
@@ -63,7 +71,8 @@ public class HomeRoutes {
         }
 
         if (picked.isEmpty()) {
-            ctx.status(400).result("対象問題がありません。別の条件で試してください。");
+            String err = mode == ExamMode.REVIEW ? "no_review" : "no_match";
+            ctx.redirect("/start?error=" + err);
             return;
         }
 

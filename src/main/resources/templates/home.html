@@ -18,6 +18,9 @@
 <main>
     <div class="card">
         <h2>試験条件を選ぶ</h2>
+        <p th:if="${errorMessage != null}"
+           th:text="${errorMessage}"
+           style="color: #c33; background: #fee; padding: 0.75rem; border-radius: 4px; border: 1px solid #fcc;"></p>
         <form method="post" action="/exam/start">
             <p>
                 <strong>版</strong><br>
