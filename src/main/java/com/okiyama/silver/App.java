@@ -23,7 +23,11 @@ public class App {
         engine.setTemplateResolver(resolver);
 
         Javalin app = Javalin.create(cfg -> {
-            cfg.staticFiles.add("/static", io.javalin.http.staticfiles.Location.CLASSPATH);
+            cfg.staticFiles.add(staticFiles -> {
+                staticFiles.directory = "/static";
+                staticFiles.hostedPath = "/static";
+                staticFiles.location = io.javalin.http.staticfiles.Location.CLASSPATH;
+            });
             cfg.fileRenderer(new JavalinThymeleaf(engine));
         });
 
