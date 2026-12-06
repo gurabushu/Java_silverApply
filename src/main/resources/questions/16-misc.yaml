@@ -1,0 +1,318 @@
+- id: misc-001
+  chapter: misc
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のテキストブロックを println したとき、実際に出力される文字列として正しいものを選びなさい。
+  code: |
+    String s = """
+            Hello
+              World
+            """;
+    System.out.print(s);
+  choices:
+    - text: "行頭に 8 個の空白を含む「        Hello」と「          World」が出力される"
+    - text: "「Hello」「  World」と改行付きで出力される（先頭のインデントは共通部分として除去される）"
+    - text: "テキストブロックの中身はそのまま保持され、閉じ区切りの \"\"\" を含む文字列が出力される"
+    - text: "コンパイルエラー（テキストブロックの開始 \"\"\" の直後に改行が必要だが満たしていない）"
+  answer: [1]
+  explanation: |
+    JLS §3.10.6 のテキストブロックでは、全行の行頭の空白のうち共通部分（incidental white space）が除去される。
+    閉じ区切り \"\"\" の位置も含めて最小インデントが決まり、この例では 8 個のスペースが共通部分となる。
+    よって各行の先頭 8 個のスペースが取り除かれ、「Hello」と「  World」（World の前に意味のある 2 個のスペースが残る）になる。
+  sources:
+    - label: "JLS §3.10.6 Text Blocks"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.6"
+
+- id: misc-002
+  chapter: misc
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のテキストブロックを評価したとき、変数 s の長さ（s.length()）として正しいものを選びなさい。
+  code: |
+    String s = """
+            abc \
+            def
+            """;
+  choices:
+    - text: "8（\"abc def\\n\"）"
+    - text: "9（\"abc  def\\n\" 間にスペース 2 個）"
+    - text: "11（\"abc \\ndef\\n\" 改行と共にバックスラッシュがそのまま残る）"
+    - text: "コンパイルエラー（テキストブロック内で \\ は使用できない）"
+  answer: [0]
+  explanation: |
+    JLS §3.10.6 で定義される行継続エスケープ \\<改行> はその位置の改行を削除する。
+    よって \"abc \" と \"def\" が連結され \"abc def\" となり、末尾に閉じ \"\"\" 直前の改行 1 文字が付く。
+    結果は \"abc def\\n\" で長さは 8。
+  sources:
+    - label: "JLS §3.10.6 Escape Sequences for Character and String Literals"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.6"
+
+- id: misc-003
+  chapter: misc
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときの結果として正しいものを選びなさい。
+  code: |
+    import java.util.List;
+
+    public class Loop {
+        public static void main(String[] args) {
+            var nums = List.of(1, 2, 3);
+            int sum = 0;
+            for (var n : nums) {
+                sum += n;
+            }
+            System.out.println(sum);
+        }
+    }
+  choices:
+    - text: "コンパイルエラー（拡張 for 文のループ変数に var は使用できない）"
+    - text: "コンパイルエラー（List.of の戻り値は var で受けられない）"
+    - text: "6 と出力される"
+    - text: "実行時に ClassCastException が発生する"
+  answer: [2]
+  explanation: |
+    JLS §14.14.2 により、拡張 for 文のループ変数宣言にはローカル変数型推論 var を使用できる。
+    List<Integer> の要素は Integer と推論されアンボクシングで int に加算される。結果は 1+2+3=6。
+  sources:
+    - label: "JLS §14.14.2 The enhanced for statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.14.2"
+    - label: "JLS §14.4 Local Variable Declarations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.4"
+
+- id: misc-004
+  chapter: misc
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    java.util.Optional に関して正しい記述を全て選びなさい。
+  choices:
+    - text: "Optional.of(null) は NullPointerException を投げる"
+    - text: "Optional.ofNullable(null) は Optional.empty() と同等の空の Optional を返す"
+    - text: "Optional.empty() は毎回新しいインスタンスを生成することが保証されている"
+    - text: "Optional.of(\"x\") のあとで isPresent() は true を返す"
+    - text: "Optional 型のフィールドに null を代入するのが推奨される使い方である"
+  answer: [0, 1, 3]
+  explanation: |
+    Optional.of は非 null が前提で、null を渡すと NPE を投げる。null を許す生成は Optional.ofNullable で、
+    null を渡した場合は空の Optional を返す（Optional.empty() と同等）。
+    Optional.empty() はシングルトンを返す実装が一般的で、「毎回新しいインスタンス」は保証されていない。
+    Optional 型のフィールドに null を代入するのはアンチパターン（空の Optional を使うべき）。
+  sources:
+    - label: "Java SE 21 API: Optional.of"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html#of(T)"
+    - label: "Java SE 21 API: Optional.ofNullable"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html#ofNullable(T)"
+    - label: "Java SE 21 API: Optional.empty"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html#empty()"
+
+- id: misc-005
+  chapter: misc
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードを実行したときの出力として正しいものを選びなさい。
+  code: |
+    import java.util.Optional;
+
+    public class OrElseDemo {
+        static String fallback() {
+            System.out.println("called");
+            return "default";
+        }
+        public static void main(String[] args) {
+            Optional<String> opt = Optional.of("hello");
+            String a = opt.orElse(fallback());
+            String b = opt.orElseGet(() -> fallback());
+            System.out.println(a + "/" + b);
+        }
+    }
+  choices:
+    - text: "called\\nhello/hello"
+    - text: "called\\ncalled\\nhello/hello"
+    - text: "hello/hello"
+    - text: "called\\ndefault/default"
+  answer: [0]
+  explanation: |
+    orElse(T) は引数式を「呼び出し前に必ず評価」するため、値が存在していても fallback() は実行され "called" が 1 回出力される。
+    一方 orElseGet(Supplier) はラムダで遅延評価され、値が存在する場合は呼び出されない。
+    よって "called" は 1 度だけ出力され、opt の中身 "hello" が a にも b にも入り、"hello/hello" が出力される。
+  sources:
+    - label: "Java SE 21 API: Optional.orElse"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html#orElse(T)"
+    - label: "Java SE 21 API: Optional.orElseGet"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html#orElseGet(java.util.function.Supplier)"
+
+- id: misc-006
+  chapter: misc
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    標準入力から「42[改行]Alice[改行]」が渡されたとき、次のコードの出力として正しいものを選びなさい。
+  code: |
+    import java.util.Scanner;
+
+    public class ScanDemo {
+        public static void main(String[] args) {
+            Scanner sc = new Scanner(System.in);
+            int age = sc.nextInt();
+            String name = sc.nextLine();
+            System.out.println("[" + age + "][" + name + "]");
+        }
+    }
+  choices:
+    - text: "[42][Alice]"
+    - text: "[42][]（name は空文字列になる）"
+    - text: "実行時に InputMismatchException が発生する"
+    - text: "コンパイルエラー（nextInt の後に nextLine を続けて呼べない）"
+  answer: [1]
+  explanation: |
+    Scanner.nextInt() は整数トークンのみを読み取り、その後ろの改行はバッファに残る。
+    続いて呼ぶ nextLine() は「次の行末まで」を読み取るため、残っていた改行だけを消費して空文字列を返す。
+    結果として name は "" になり、出力は [42][]。42 の後の Alice を読むには nextLine() をもう 1 回呼ぶ必要がある。
+  sources:
+    - label: "Java SE 21 API: Scanner.nextInt"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Scanner.html#nextInt()"
+    - label: "Java SE 21 API: Scanner.nextLine"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Scanner.html#nextLine()"
+
+- id: misc-007
+  chapter: misc
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: multiple
+  stem: |
+    Java の main メソッドに関して、SE 21 の標準仕様（プレビュー機能を無効にした状態）で有効な宣言を全て選びなさい。
+  choices:
+    - text: "public static void main(String[] args)"
+    - text: "public static void main(String... args)"
+    - text: "static void main(String[] args)  // public を省略し、インスタンスではなく static で宣言"
+    - text: "public void main(String[] args)  // インスタンスメソッドとして宣言"
+    - text: "public static int main(String[] args)  // 戻り値を int にする"
+  answer: [0, 1]
+  explanation: |
+    JLS §12.1.4 では main メソッドは public static void であり、仮引数の型は String[] または可変長引数 String... でなければならない。
+    String... は配列 String[] と互換なので有効。public や static を省略した形、インスタンスメソッド形、戻り値型 int は
+    クラスの起動エントリとしては認識されず、java コマンドの起動に失敗する（SE 21 標準仕様時点。インスタンス main の受け入れはプレビュー機能）。
+  sources:
+    - label: "JLS §12.1.4 Invoke Test.main"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.1.4"
+    - label: "JLS §8.4.1 Formal Parameters (variable arity)"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.1"
+
+- id: misc-008
+  chapter: misc
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときの結果として正しいものを選びなさい。
+  code: |
+    public class EnumDemo {
+        enum Day {
+            MON, TUE, WED;
+        }
+        public static void main(String[] args) {
+            Day d = Day.TUE;
+            switch (d) {
+                case MON -> System.out.println("月");
+                case TUE -> System.out.println("火");
+                case WED -> System.out.println("水");
+            }
+            System.out.println(d.ordinal());
+        }
+    }
+  choices:
+    - text: "コンパイルエラー（case ラベルに Day.TUE のように修飾名を書く必要がある）"
+    - text: "火\\n1"
+    - text: "火\\n2"
+    - text: "実行時に NullPointerException が発生する"
+  answer: [1]
+  explanation: |
+    JLS §8.9 により、enum を対象とする switch の case ラベルには修飾なしの定数名（TUE など）を書く必要がある（Day.TUE はコンパイルエラー）。
+    Enum.ordinal() は宣言順の 0 始まり序数を返し、TUE は 2 番目（添字 1）。よって出力は「火」と「1」。
+  sources:
+    - label: "JLS §8.9 Enum Classes"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.9"
+    - label: "JLS §14.11 The switch Statement"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11"
+    - label: "Java SE 21 API: Enum.ordinal"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Enum.html#ordinal()"
+
+- id: misc-009
+  chapter: misc
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードをコンパイル・実行したときの結果として正しいものを選びなさい。
+  code: |
+    public class OpEnum {
+        enum Op {
+            PLUS {
+                @Override int apply(int a, int b) { return a + b; }
+            },
+            TIMES {
+                @Override int apply(int a, int b) { return a * b; }
+            };
+            abstract int apply(int a, int b);
+        }
+        public static void main(String[] args) {
+            System.out.println(Op.PLUS.apply(2, 3) + "/" + Op.TIMES.apply(2, 3));
+        }
+    }
+  choices:
+    - text: "コンパイルエラー（enum に abstract メソッドは宣言できない）"
+    - text: "コンパイルエラー（enum 定数ごとに本体 { ... } を持たせることはできない）"
+    - text: "5/6"
+    - text: "実行時に AbstractMethodError が発生する"
+  answer: [2]
+  explanation: |
+    JLS §8.9.2 により、enum クラスは abstract メソッドを宣言でき、各列挙定数は無名クラス本体でそれをオーバーライドしなければならない。
+    PLUS と TIMES はそれぞれ加算と乗算で apply を実装しているため、2+3=5 と 2*3=6 が得られ、出力は "5/6"。
+  sources:
+    - label: "JLS §8.9 Enum Classes"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.9"
+    - label: "JLS §8.9.1 Enum Constants"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.9.1"
+    - label: "JLS §8.9.2 Enum Body Declarations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.9.2"
+
+- id: misc-010
+  chapter: misc
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    try-with-resources 文および標準出力の書式化に関して正しい記述を全て選びなさい。
+  choices:
+    - text: "try (A a = ...; B b = ...) { ... } のように複数のリソースを宣言でき、close() は宣言と逆順に呼ばれる"
+    - text: "try-with-resources のリソースは java.lang.AutoCloseable（または java.io.Closeable）を実装している必要がある"
+    - text: "String.format(\"%d\", 42) は \"42\" を返すが、画面には何も出力しない"
+    - text: "System.out.printf(\"%d\", 42) は \"42\" を画面に出力し、戻り値として PrintStream を返す"
+    - text: "try-with-resources では catch 節や finally 節を併用することはできない"
+  answer: [0, 1, 2, 3]
+  explanation: |
+    JLS §14.20.3 により、try-with-resources は複数リソースを「;」区切りで宣言でき、close() は宣言順の逆順で呼ばれる。
+    リソースは AutoCloseable（Closeable は AutoCloseable のサブインタフェース）を実装していなければならない。
+    String.format は書式化した文字列を返すだけで出力は行わない。
+    PrintStream.printf は内部で書式化したうえで出力ストリームへ書き込み、this（PrintStream）を返す。
+    try-with-resources は従来の catch / finally 節を併用できる（併用禁止は誤り）。
+  sources:
+    - label: "JLS §14.20.3 try-with-resources"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3"
+    - label: "Java SE 21 API: AutoCloseable"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/AutoCloseable.html"
+    - label: "Java SE 21 API: String.format"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#format(java.lang.String,java.lang.Object...)"
+    - label: "Java SE 21 API: PrintStream.printf"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html#printf(java.lang.String,java.lang.Object...)"
