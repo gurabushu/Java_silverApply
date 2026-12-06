@@ -31,11 +31,32 @@ public class AppState {
         this.allQuestions = loadAllQuestions();
     }
 
+    private static final List<String> QUESTION_FILES = List.of(
+        "/questions/01-basic-syntax.yaml",
+        "/questions/02-data-types.yaml",
+        "/questions/03-operators.yaml",
+        "/questions/04-control-flow.yaml",
+        "/questions/05-arrays.yaml",
+        "/questions/06-strings.yaml",
+        "/questions/07-classes.yaml",
+        "/questions/08-inheritance.yaml",
+        "/questions/09-polymorphism.yaml",
+        "/questions/10-exceptions.yaml",
+        "/questions/11-generics-collections.yaml",
+        "/questions/12-lambda-stream.yaml",
+        "/questions/13-records-sealed.yaml",
+        "/questions/14-pattern-matching.yaml",
+        "/questions/15-modules.yaml",
+        "/questions/16-misc.yaml"
+    );
+
     private static List<Question> loadAllQuestions() {
         QuestionLoader loader = new QuestionLoader();
         List<Question> list = new ArrayList<>();
-        list.addAll(loader.loadFromClasspath("/questions/01-basic-syntax.yaml"));
-        list.addAll(loader.loadFromClasspath("/questions/03-operators.yaml"));
+        for (String path : QUESTION_FILES) {
+            if (AppState.class.getResource(path) == null) continue;
+            list.addAll(loader.loadFromClasspath(path));
+        }
         return list;
     }
 }
