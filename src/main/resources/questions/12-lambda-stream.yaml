@@ -1,0 +1,305 @@
+- id: lmb-001
+  chapter: lambda-stream
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のラムダ式のうち、構文として正しくないものを選びなさい。
+    対象関数型は Function<Integer, Integer> とする。
+  choices:
+    - text: "x -> x + 1"
+    - text: "(x) -> x + 1"
+    - text: "(Integer x) -> { return x + 1; }"
+    - text: "x, y -> x + y"
+  answer: [3]
+  explanation: |
+    JLS §15.27 によると、ラムダ式の仮引数が 1 個で型推論できる場合のみ括弧を省略できる。
+    仮引数が 2 個以上の場合は必ず括弧が必要であり、x, y -> x + y は構文エラーとなる。
+    本体は式 1 つ（式本体）またはブロック（ブロック本体）のいずれでもよい。
+  sources:
+    - label: "JLS §15.27 Lambda Expressions"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.27"
+    - label: "JLS §15.27.1 Lambda Parameters"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.27.1"
+
+- id: lmb-002
+  chapter: lambda-stream
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    関数型インタフェース（functional interface）の定義として正しいものを選びなさい。
+  choices:
+    - text: "抽象メソッドを 1 つだけ持つインタフェース（Object クラスの public メソッドと一致するシグネチャの抽象メソッドは数えない）"
+    - text: "抽象メソッドを必ず 2 つ以上持つインタフェース"
+    - text: "@FunctionalInterface アノテーションを付けたインタフェースだけが関数型インタフェースとして認められる"
+    - text: "default メソッドを 1 つだけ持つインタフェース"
+  answer: [0]
+  explanation: |
+    JLS §9.8 により、関数型インタフェースは「ちょうど 1 つの抽象メソッド」を持つインタフェースと定義される（SAM: Single Abstract Method）。
+    ただし java.lang.Object の public メソッドと同じシグネチャの抽象メソッドはカウントから除外される（例: equals, toString）。
+    @FunctionalInterface はコンパイル時の検査用アノテーションで、必須ではなく、付けなくても関数型インタフェースとして扱われる。
+  sources:
+    - label: "JLS §9.8 Functional Interfaces"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html#jls-9.8"
+    - label: "java.lang.FunctionalInterface"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/FunctionalInterface.html"
+
+- id: lmb-003
+  chapter: lambda-stream
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次の組合せのうち、関数型インタフェースと抽象メソッドの戻り値型・引数型が正しいものを選びなさい。
+  choices:
+    - text: "Predicate<T> : T を受け取り T を返す"
+    - text: "Function<T, R> : T を受け取り R を返す"
+    - text: "Consumer<T> : T を受け取り T を返す"
+    - text: "Supplier<T> : T を受け取り void を返す"
+  answer: [1]
+  explanation: |
+    java.util.function パッケージの主な関数型インタフェースの署名は以下のとおり。
+    Predicate<T> は boolean test(T t)、Function<T,R> は R apply(T t)、
+    Consumer<T> は void accept(T t)、Supplier<T> は T get() である。
+    よって「T を受け取り R を返す」という Function<T,R> の記述のみが正しい。
+  sources:
+    - label: "java.util.function.Function"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html"
+    - label: "java.util.function.Predicate"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Predicate.html"
+    - label: "java.util.function.Consumer"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html"
+    - label: "java.util.function.Supplier"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Supplier.html"
+
+- id: lmb-004
+  chapter: lambda-stream
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードを実行した結果として正しいものを選びなさい。
+  code: |
+    import java.util.List;
+    import java.util.stream.Stream;
+
+    public class Test {
+        public static void main(String[] args) {
+            long c = Stream.of("a", "bb", "ccc", "dddd")
+                    .filter(s -> s.length() >= 2)
+                    .count();
+            System.out.println(c);
+        }
+    }
+  choices:
+    - text: "2"
+    - text: "3"
+    - text: "4"
+    - text: "コンパイルエラー"
+  answer: [1]
+  explanation: |
+    filter は中間操作で、長さ 2 以上の要素 "bb", "ccc", "dddd" の 3 件だけが残る。
+    count は終端操作で要素数 long を返すため、結果は 3 となる。
+  sources:
+    - label: "java.util.stream.Stream.filter"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html#filter(java.util.function.Predicate)"
+    - label: "java.util.stream.Stream.count"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html#count()"
+
+- id: lmb-005
+  chapter: lambda-stream
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    次のメソッド参照のうち、構文として正しく、かつ適切な関数型インタフェースにバインドできるものを全て選びなさい。
+  choices:
+    - text: "String::length を Function<String, Integer> に代入する"
+    - text: "System.out::println を Consumer<String> に代入する"
+    - text: "Integer::parseInt を Function<String, Integer> に代入する"
+    - text: "ArrayList::new を Supplier<ArrayList<String>> に代入する"
+    - text: "String::new を Supplier<String> として引数 1 つを渡して呼び出す"
+  answer: [0, 1, 2, 3]
+  explanation: |
+    JLS §15.13 により、メソッド参照には TypeName::method（型のインスタンスメソッド／クラスメソッド）、
+    expression::method（特定インスタンスのメソッド）、ClassName::new（コンストラクタ参照）がある。
+    String::length は t.length() を表し Function<String,Integer> に合致。
+    System.out::println は特定インスタンス out のメソッド参照で Consumer<String> に合致。
+    Integer::parseInt は静的メソッド参照で Function<String,Integer> に合致。
+    ArrayList::new は引数なしコンストラクタ参照で Supplier<ArrayList<String>> に合致。
+    Supplier<T> は get() が無引数の T を返すため、引数を取るコンストラクタ参照は Supplier として使えない。
+  sources:
+    - label: "JLS §15.13 Method Reference Expressions"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.13"
+    - label: "java.util.function.Supplier"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Supplier.html"
+
+- id: lmb-006
+  chapter: lambda-stream
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードを実行した結果として正しいものを選びなさい。
+  code: |
+    import java.util.List;
+    import java.util.stream.Collectors;
+
+    public class Test {
+        public static void main(String[] args) {
+            List<Integer> result = List.of(1, 2, 3, 4)
+                    .stream()
+                    .map(n -> n * n)
+                    .filter(n -> n > 4)
+                    .collect(Collectors.toList());
+            System.out.println(result);
+        }
+    }
+  choices:
+    - text: "[1, 4, 9, 16]"
+    - text: "[9, 16]"
+    - text: "[4, 9, 16]"
+    - text: "[2, 3, 4]"
+  answer: [1]
+  explanation: |
+    map で各要素を二乗すると 1,4,9,16。続く filter で 4 より大きい要素のみを残すため 9,16。
+    collect(Collectors.toList()) は要素を List に収集する終端操作で、結果は [9, 16]。
+  sources:
+    - label: "java.util.stream.Stream.map"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html#map(java.util.function.Function)"
+    - label: "java.util.stream.Collectors.toList"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html#toList()"
+
+- id: lmb-007
+  chapter: lambda-stream
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    次のうち、Stream の「終端操作（terminal operation）」であるものを全て選びなさい。
+  choices:
+    - text: "filter(Predicate)"
+    - text: "map(Function)"
+    - text: "count()"
+    - text: "forEach(Consumer)"
+    - text: "collect(Collector)"
+  answer: [2, 3, 4]
+  explanation: |
+    java.util.stream.Stream では、中間操作（filter, map, peek, sorted, distinct など）は Stream を返し、遅延評価される。
+    終端操作（count, forEach, collect, reduce, toList, findFirst, anyMatch など）は Stream を消費し、
+    パイプラインを実行する。終端操作の実行まで中間操作は評価されない。
+  sources:
+    - label: "java.util.stream.Stream"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html"
+    - label: "java.util.stream (package summary)"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html"
+
+- id: lmb-008
+  chapter: lambda-stream
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードを実行した結果として正しいものを選びなさい。
+  code: |
+    import java.util.stream.Stream;
+
+    public class Test {
+        public static void main(String[] args) {
+            int sum = Stream.of(1, 2, 3, 4, 5)
+                    .reduce(0, Integer::sum);
+            System.out.println(sum);
+        }
+    }
+  choices:
+    - text: "15"
+    - text: "0"
+    - text: "120"
+    - text: "コンパイルエラー"
+  answer: [0]
+  explanation: |
+    reduce(identity, accumulator) は identity を初期値として、全要素を accumulator で畳み込む終端操作。
+    Integer::sum は BinaryOperator<Integer> として (a,b) -> a+b と同等に動作する。
+    よって 0+1+2+3+4+5 = 15 が返る。この形の reduce は Optional ではなく値型 T を直接返す。
+  sources:
+    - label: "java.util.stream.Stream.reduce(T, BinaryOperator)"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html#reduce(T,java.util.function.BinaryOperator)"
+    - label: "java.lang.Integer.sum"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#sum(int,int)"
+
+- id: lmb-009
+  chapter: lambda-stream
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードを実行した結果として正しいものを選びなさい。
+  code: |
+    import java.util.stream.Stream;
+
+    public class Test {
+        public static void main(String[] args) {
+            Stream.of("a", "b", "c", "d")
+                    .peek(s -> System.out.print("P:" + s + " "))
+                    .filter(s -> s.compareTo("b") >= 0)
+                    .findFirst()
+                    .ifPresent(s -> System.out.print("F:" + s));
+        }
+    }
+  choices:
+    - text: "P:a P:b P:c P:d F:b"
+    - text: "P:a P:b F:b"
+    - text: "P:b F:b"
+    - text: "F:b"
+  answer: [1]
+  explanation: |
+    findFirst はショートサーキット終端操作で、条件を満たす最初の要素が見つかった時点でパイプラインを打ち切る。
+    Stream は「要素ごとに縦に」処理されるため、"a" に対し peek→filter（不合格）、
+    次に "b" に対し peek→filter（合格）→findFirst で打ち切り、残りの "c","d" は評価されない。
+    よって出力は P:a P:b F:b となる。
+  sources:
+    - label: "java.util.stream.Stream.findFirst"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html#findFirst()"
+    - label: "java.util.stream.Stream.peek"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html#peek(java.util.function.Consumer)"
+    - label: "java.util.stream (package summary) - short-circuiting"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html"
+
+- id: lmb-010
+  chapter: lambda-stream
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードを実行した結果として正しいものを選びなさい。
+  code: |
+    import java.util.Optional;
+    import java.util.stream.Stream;
+
+    public class Test {
+        public static void main(String[] args) {
+            String r = Stream.of("apple", "banana", "cherry")
+                    .filter(s -> s.startsWith("z"))
+                    .findFirst()
+                    .orElse("none");
+            System.out.println(r);
+        }
+    }
+  choices:
+    - text: "apple"
+    - text: "none"
+    - text: "null"
+    - text: "実行時に NoSuchElementException"
+  answer: [1]
+  explanation: |
+    filter の条件（"z" で始まる）を満たす要素が存在しないため、findFirst は空の Optional<String> を返す。
+    Optional.orElse は Optional が空の場合に引数の値を返すため、結果は "none"。
+    空の Optional に対して get() を呼ぶと NoSuchElementException になるが、orElse は例外を投げず既定値を返す。
+  sources:
+    - label: "java.util.Optional.orElse"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html#orElse(T)"
+    - label: "java.util.stream.Stream.findFirst"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html#findFirst()"
+    - label: "java.util.Optional"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html"
