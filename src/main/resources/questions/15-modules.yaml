@@ -1,0 +1,262 @@
+- id: mod-001
+  chapter: modules
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    モジュール宣言ファイル module-info.java の配置場所として正しいものを選びなさい。
+  choices:
+    - text: "モジュール内のメインパッケージの直下（例: src/com/example/module-info.java）"
+    - text: "モジュールのルートディレクトリ直下（パッケージには属さない場所）"
+    - text: "src/META-INF/ ディレクトリの直下"
+    - text: "src/main/resources/ ディレクトリの直下"
+  answer: [1]
+  explanation: |
+    JLS §7.7 によると、モジュール宣言はコンパイル単位 module-info.java に含まれ、
+    これはそのモジュールのソースディレクトリの「ルート」に置かれなければならない。
+    パッケージ宣言は含まず、どのパッケージにも属さない特別なコンパイル単位である。
+  sources:
+    - label: "JLS §7.7 Module Declarations"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7"
+    - label: "JLS §7.3 Compilation Units"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.3"
+
+- id: mod-002
+  chapter: modules
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次の module-info.java について、記述の意味として正しいものを選びなさい。
+  code: |
+    module com.example.app {
+        requires com.example.util;
+    }
+  choices:
+    - text: "com.example.app は com.example.util に依存し、com.example.util が公開するパッケージを使用できる"
+    - text: "com.example.app の全パッケージが自動的に com.example.util に公開される"
+    - text: "com.example.util を利用する全てのモジュールから com.example.app が自動的に参照される"
+    - text: "com.example.util のすべての型をリフレクションで参照できる"
+  answer: [0]
+  explanation: |
+    JLS §7.7.1 により、requires 指令は宣言元モジュールが指定モジュールに「依存」することを宣言する。
+    これにより、依存先モジュールが exports で公開しているパッケージの public 型を、通常のアクセス制御の下で参照できるようになる。
+    リフレクションでの深いアクセスは opens が必要で、exports の自動/推移は transitive などの修飾が必要。
+  sources:
+    - label: "JLS §7.7.1 Dependencies (requires)"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7.1"
+    - label: "JLS §7.7.2 Exported and Opened Packages"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7.2"
+
+- id: mod-003
+  chapter: modules
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次の module-info.java の記述について、正しい説明を選びなさい。
+  code: |
+    module com.example.api {
+        requires transitive com.example.core;
+        exports com.example.api;
+    }
+  choices:
+    - text: "com.example.api を requires したモジュールは、改めて requires com.example.core を書かなければ com.example.core を利用できない"
+    - text: "com.example.api を requires したモジュールは、暗黙的に com.example.core にも依存し、自分で requires を書かなくても com.example.core の公開 API を利用できる"
+    - text: "transitive キーワードは com.example.core の内部パッケージまでリフレクションで公開するという意味である"
+    - text: "transitive は requires の対象モジュールが見つからない場合にコンパイルを通すための指令である"
+  answer: [1]
+  explanation: |
+    JLS §7.7.1 により requires transitive は「推移的な依存」を意味する。
+    モジュール M が「requires transitive N」を宣言していると、M を requires するモジュールは暗黙的に N も readability を得て、
+    N の公開パッケージをそのまま利用できる（いわゆる implied readability）。
+    リフレクション公開は opens の役割で、transitive とは無関係。
+  sources:
+    - label: "JLS §7.7.1 Dependencies (requires transitive)"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7.1"
+
+- id: mod-004
+  chapter: modules
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のモジュール宣言において、他モジュールから参照できるパッケージの説明として正しいものを選びなさい。
+  code: |
+    module com.example.lib {
+        exports com.example.lib.api;
+    }
+  choices:
+    - text: "com.example.lib.api と com.example.lib.api の下位パッケージの public 型が公開される"
+    - text: "com.example.lib に含まれる全てのパッケージが公開される"
+    - text: "com.example.lib.api パッケージの public 型のみが、このモジュールを requires した任意のモジュールから参照できる"
+    - text: "com.example.lib.api の全型（private 含む）が無制限に公開される"
+  answer: [2]
+  explanation: |
+    JLS §7.7.2 の exports 指令は、指定した「そのパッケージ」のみを公開する（下位パッケージは含まない）。
+    さらに公開されるのは public 型のアクセス可能なメンバーに限られ、private などは対象外。
+    exports は通常アクセス（コンパイル時・実行時の型解決）用で、宛先が無ければ任意のモジュールから利用できる。
+  sources:
+    - label: "JLS §7.7.2 Exported and Opened Packages (exports)"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7.2"
+
+- id: mod-005
+  chapter: modules
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次の module-info.java を持つモジュール com.example.internal について、正しい記述を選びなさい。
+  code: |
+    module com.example.internal {
+        exports com.example.internal.spi to com.example.client;
+    }
+  choices:
+    - text: "com.example.internal.spi は任意のモジュールから参照できる"
+    - text: "com.example.internal.spi は com.example.client モジュールからのみ参照でき、それ以外のモジュールからはアクセスできない"
+    - text: "com.example.internal.spi は com.example.client モジュールからはアクセスできず、それ以外のモジュールからのみアクセスできる"
+    - text: "exports ... to は構文エラーであり、コンパイルできない"
+  answer: [1]
+  explanation: |
+    JLS §7.7.2 の「限定された exports（qualified exports）」は、exports P to M1, M2, ... と書くことで
+    指定したモジュール群に対してのみパッケージ P を公開する仕組み。
+    宛先に含まれないモジュールからは、クラスパス上の未名モジュールを含めて参照できない（ただし後述の反射は opens の話）。
+  sources:
+    - label: "JLS §7.7.2 Exported and Opened Packages (qualified exports)"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7.2"
+
+- id: mod-006
+  chapter: modules
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次の opens 指令の説明として正しいものを選びなさい。
+  code: |
+    module com.example.beans {
+        opens com.example.beans.model to com.fasterxml.jackson.databind;
+    }
+  choices:
+    - text: "com.example.beans.model の public 型のみがコンパイル時に com.fasterxml.jackson.databind から参照できるようになる"
+    - text: "com.example.beans.model の全ての型と全てのメンバーに対して、com.fasterxml.jackson.databind からの「深いリフレクション（setAccessible を含む）」が許可される"
+    - text: "com.example.beans.model の中身をすべてのモジュールにコンパイル時に公開する"
+    - text: "opens は requires の省略形であり、依存関係を宣言する指令である"
+  answer: [1]
+  explanation: |
+    JLS §7.7.2 により opens 指令は、実行時にリフレクション（特に setAccessible を含む深い反射）経由でのアクセスを許可する。
+    opens ... to の形式では宛先のモジュールに限定される。
+    一方 exports はコンパイル時・実行時の通常アクセスを許す指令で、深い反射までは許可しない。両者は役割が異なる。
+  sources:
+    - label: "JLS §7.7.2 Exported and Opened Packages (opens)"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7.2"
+
+- id: mod-007
+  chapter: modules
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: multiple
+  stem: |
+    次の module-info.java について、正しい記述を全て選びなさい。
+  code: |
+    module com.example.app {
+        requires java.sql;
+        uses com.example.spi.Greeter;
+    }
+
+    module com.example.hello {
+        requires com.example.spi;
+        provides com.example.spi.Greeter with com.example.hello.HelloGreeter;
+    }
+  choices:
+    - text: "com.example.app は ServiceLoader.load(Greeter.class) で Greeter 型のサービス実装を取得できる"
+    - text: "com.example.hello は Greeter サービスの実装として HelloGreeter を提供することをモジュール宣言で宣言している"
+    - text: "uses 指令はサービスインタフェースを消費することを宣言するもので、同じモジュール内で該当する ServiceLoader の呼び出しを可能にする"
+    - text: "provides ... with ... で指定する実装クラスは、サービスインタフェースを実装しないクラスでもコンパイルが通る"
+    - text: "uses を書かずに ServiceLoader.load を呼ぶと、同じモジュール内から対象サービスを常に取得できる"
+  answer: [0, 1, 2]
+  explanation: |
+    JLS §7.7.4 の uses 指令はサービスインタフェースを宣言元モジュールが利用することを示し、ServiceLoader からのロードを可能にする。
+    JLS §7.7.5 の provides ... with ... 指令はサービス実装を提供することを宣言し、
+    「with で指定するクラスはそのサービス型のサブタイプ（または public static provider メソッドを持つ）」でなければコンパイルエラーになる。
+    uses を書かずに ServiceLoader.load を呼ぶと、同じモジュール内でもサービスが検出されない可能性があり、常に取得できるとは限らない。
+  sources:
+    - label: "JLS §7.7.4 Service Consumption (uses)"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7.4"
+    - label: "JLS §7.7.5 Service Provision (provides)"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7.5"
+    - label: "java.util.ServiceLoader"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html"
+
+- id: mod-008
+  chapter: modules
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    モジュールパス（--module-path）とクラスパス（--class-path）の違いに関する説明として正しいものを選びなさい。
+  choices:
+    - text: "モジュールパスに置かれた JAR は常にクラスパス扱いとなり、module-info.class は無視される"
+    - text: "クラスパスに置かれた JAR は「名前のないモジュール（unnamed module）」に属し、モジュールパスに置かれた JAR は「名前付きモジュール」または「自動モジュール」として扱われる"
+    - text: "クラスパスとモジュールパスは完全に同義であり、挙動に違いはない"
+    - text: "モジュールパスにしか JAR を置けず、クラスパスは Java 9 以降は廃止されている"
+  answer: [1]
+  explanation: |
+    Java Platform Module System（JPMS）では、クラスパスに置かれた型はすべて「名前のないモジュール（unnamed module）」に所属する。
+    一方モジュールパス上の JAR は、module-info.class を持てば「名前付きモジュール」として、持たなければ「自動モジュール（automatic module）」として扱われる。
+    クラスパスは引き続き利用でき、廃止されていない。
+  sources:
+    - label: "java.lang.Module"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Module.html"
+    - label: "java.lang.ModuleLayer"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ModuleLayer.html"
+
+- id: mod-009
+  chapter: modules
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: multiple
+  stem: |
+    「自動モジュール（automatic module）」に関する記述として正しいものを全て選びなさい。
+  choices:
+    - text: "module-info.class を持たない JAR をモジュールパスに置いたとき、その JAR は自動モジュールとして扱われる"
+    - text: "自動モジュールは、自身のすべてのパッケージを他のモジュールに公開（exports）したものとみなされる"
+    - text: "自動モジュールは、他のすべての解決済みモジュール（および名前のないモジュール）を requires transitive で参照したかのように読み取りができる"
+    - text: "自動モジュールのモジュール名は常に \"java.unnamed\" になる"
+    - text: "自動モジュールはクラスパスに置かれた JAR のことを指す"
+  answer: [0, 1, 2]
+  explanation: |
+    自動モジュールは、module-info を持たない JAR をモジュールパスに置いたときに生成される仮想的な名前付きモジュールで、
+    モジュール名は MANIFEST.MF の Automatic-Module-Name か JAR ファイル名から導出される（java.unnamed ではない）。
+    「自身のすべてのパッケージを exports かつ opens する」ように振る舞い、
+    さらに「他のすべての解決済みモジュールを requires transitive する」かのように扱われるため、クラスパス上の未名モジュールも読み取れる。
+    クラスパスに置かれた JAR は自動モジュールではなく、名前のないモジュール（unnamed module）に属する。
+  sources:
+    - label: "java.lang.Module"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Module.html"
+    - label: "java.lang.module.ModuleFinder"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/module/ModuleFinder.html"
+
+- id: mod-010
+  chapter: modules
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    「名前のないモジュール（unnamed module）」に関する説明として正しいものを選びなさい。
+  choices:
+    - text: "クラスパスに置かれた全ての型が所属するモジュールで、名前付きモジュールからはパッケージ名を指定して requires できる"
+    - text: "クラスパスに置かれた全ての型が所属するモジュールであり、名前付きモジュールからは requires で直接依存を宣言することができない"
+    - text: "モジュールパスに置かれ、module-info.class を持たない JAR のことを指す（自動モジュールの別名）"
+    - text: "Java 9 以降は存在しない概念である"
+  answer: [1]
+  explanation: |
+    名前のないモジュール（unnamed module）は、クラスパスに置かれた型が属するモジュールで、
+    クラスローダーごとに 1 つ存在する。
+    名前が無いため名前付きモジュール側の module-info.java から requires で指定することはできず、
+    代わりに「自動モジュール」経由などで間接的に橋渡しするのが一般的である。
+    自動モジュールはモジュールパス上にある module-info なし JAR を指す別概念で、unnamed module とは区別される。
+  sources:
+    - label: "java.lang.Module"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Module.html"
+    - label: "java.lang.ClassLoader#getUnnamedModule()"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ClassLoader.html#getUnnamedModule()"
