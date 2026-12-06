@@ -1,0 +1,273 @@
+- id: types-001
+  chapter: data-types
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    Java のプリミティブ型とそのビット幅（サイズ）の組み合わせとして正しいものを選びなさい。
+  choices:
+    - text: "byte は 16 ビット、short は 32 ビット"
+    - text: "int は 32 ビット、long は 64 ビット"
+    - text: "float は 64 ビット、double は 128 ビット"
+    - text: "char は 8 ビットの符号付き整数"
+  answer: [1]
+  explanation: |
+    JLS §4.2 によると、整数型はそれぞれ byte=8 ビット、short=16 ビット、int=32 ビット、long=64 ビットの符号付き 2 の補数表現である。
+    char は 16 ビットの符号なし整数、float は 32 ビット、double は 64 ビットの IEEE 754 浮動小数点である。
+    よって int=32 ビット、long=64 ビットが正しい。
+  sources:
+    - label: "JLS §4.2 Primitive Types and Values"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2"
+    - label: "JLS §4.2.1 Integral Types and Values"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2.1"
+
+- id: types-002
+  chapter: data-types
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のクラスを `new Sample()` でインスタンス化した直後の各フィールドの初期値として正しい組み合わせを選びなさい。
+  code: |
+    public class Sample {
+        int i;
+        double d;
+        boolean b;
+        String s;
+        char c;
+    }
+  choices:
+    - text: "i=0, d=0.0, b=false, s=null, c='\\u0000'"
+    - text: "i=0, d=0.0, b=true, s=\"\", c=' '"
+    - text: "i は未初期化で使用時にコンパイルエラー、他は null"
+    - text: "全てのフィールドが null"
+  answer: [0]
+  explanation: |
+    JLS §4.12.5 により、インスタンス変数（フィールド）は明示的な初期化がない場合、既定値で初期化される。
+    数値型は 0 または 0.0、boolean は false、参照型は null、char は \\u0000（ヌル文字）。
+    なおローカル変数は既定値を持たず、明示的に初期化してから読む必要がある点に注意。
+  sources:
+    - label: "JLS §4.12.5 Initial Values of Variables"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12.5"
+
+- id: types-003
+  chapter: data-types
+  versions: [SE_21, SE_17]
+  difficulty: easy
+  type: single
+  stem: |
+    次のコードの出力として正しいものを選びなさい。
+  code: |
+    int a = 0b1010;
+    int b = 010;
+    int c = 0x10;
+    System.out.println(a + " " + b + " " + c);
+  choices:
+    - text: "10 10 10"
+    - text: "10 8 16"
+    - text: "2 8 16"
+    - text: "コンパイルエラー"
+  answer: [1]
+  explanation: |
+    JLS §3.10.1 に従い、整数リテラルは基数指定子で表現を切り替えられる。
+    0b1010 は 2 進数（10 進で 10）、010 は先頭 0 なので 8 進数（10 進で 8）、0x10 は 16 進数（10 進で 16）。
+    したがって出力は "10 8 16"。先頭 0 が 8 進であることは実務でも混乱しやすい点で頻出。
+  sources:
+    - label: "JLS §3.10.1 Integer Literals"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.1"
+
+- id: types-004
+  chapter: data-types
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果として正しいものを選びなさい。
+  code: |
+    float f1 = 3.14;
+    float f2 = 3.14f;
+    double d1 = 3.14;
+    double d2 = 3.14d;
+  choices:
+    - text: "全て正常にコンパイルできる"
+    - text: "f1 のみコンパイルエラー（3.14 は double で、float への縮小変換は暗黙にできない）"
+    - text: "f2 と d2 のみコンパイルエラー（f/d サフィックスは不要）"
+    - text: "d1 と d2 のみコンパイルエラー"
+  answer: [1]
+  explanation: |
+    JLS §3.10.2 により、浮動小数点リテラルはサフィックスがなければ double 型になる。
+    よって 3.14 は double 型リテラルで、float への代入は縮小プリミティブ変換に該当し、§5.2 により暗黙では許可されない。
+    3.14f は float 型リテラルなので f2 は OK。d1 は double への代入で OK、d2 は d サフィックス付き double で OK。
+  sources:
+    - label: "JLS §3.10.2 Floating-Point Literals"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.2"
+    - label: "JLS §5.1.3 Narrowing Primitive Conversion"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.3"
+    - label: "JLS §5.2 Assignment Contexts"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.2"
+
+- id: types-005
+  chapter: data-types
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードの出力として正しいものを選びなさい。
+  code: |
+    char c = 'A';
+    int i = c + 1;
+    System.out.println(i);
+  choices:
+    - text: "A1"
+    - text: "66"
+    - text: "コンパイルエラー（char と int は加算できない）"
+    - text: "65"
+  answer: [1]
+  explanation: |
+    char は 16 ビットの符号なし整数として扱われ、'A' の Unicode コードポイントは 65。
+    JLS §5.6 の二項数値昇格により char は int に昇格し、65 + 1 = 66 が int として評価される。
+    よって println は 66 を出力する。
+  sources:
+    - label: "JLS §4.2.1 Integral Types and Values"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2.1"
+    - label: "JLS §5.6 Numeric Contexts"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.6"
+
+- id: types-006
+  chapter: data-types
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    ローカル変数型推論 `var`（SE 10 以降）の使用として、コンパイルできるものを全て選びなさい。
+  choices:
+    - text: "var x = 10;"
+    - text: "var y;"
+    - text: "var z = null;"
+    - text: "var list = new java.util.ArrayList<String>();"
+    - text: "var arr = {1, 2, 3};"
+  answer: [0, 3]
+  explanation: |
+    JLS §14.4.1 により、`var` は初期化子を持つローカル変数宣言にのみ使え、初期化子の型から推論する。
+    初期化子がない `var y;` は不可、`null` は特定の型に推論できないため `var z = null;` も不可。
+    配列初期化子 `{1,2,3}` は単独では型を持たないので `var arr = {1,2,3};` も不可（`new int[]{1,2,3}` なら可）。
+    `var x = 10;` は int、`var list = new ArrayList<String>();` は ArrayList&lt;String&gt; と推論され合法。
+  sources:
+    - label: "JLS §14.4.1 Local Variable Declarators and Types"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.4.1"
+    - label: "JLS §14.4 Local Variable Declaration Statements"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.4"
+
+- id: types-007
+  chapter: data-types
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果として正しいものを選びなさい。
+  code: |
+    int i = 100;
+    long l = i;
+    int i2 = l;
+  choices:
+    - text: "正常にコンパイル・実行される"
+    - text: "`long l = i;` でコンパイルエラー"
+    - text: "`int i2 = l;` でコンパイルエラー（long から int への縮小変換は暗黙では不可）"
+    - text: "実行時に ClassCastException が発生"
+  answer: [2]
+  explanation: |
+    JLS §5.1.2 により int から long への拡大プリミティブ変換は暗黙に可能なため `long l = i;` は OK。
+    一方、long から int への代入は §5.1.3 の縮小プリミティブ変換に該当し、§5.2 の代入文脈では明示的キャストが必要。
+    `int i2 = (int) l;` のようにキャストを付ければコンパイルできる。
+  sources:
+    - label: "JLS §5.1.2 Widening Primitive Conversion"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.2"
+    - label: "JLS §5.1.3 Narrowing Primitive Conversion"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.3"
+    - label: "JLS §5.2 Assignment Contexts"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.2"
+
+- id: types-008
+  chapter: data-types
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードの出力として正しいものを選びなさい。
+  code: |
+    Integer a = 127;
+    Integer b = 127;
+    Integer c = 128;
+    Integer d = 128;
+    System.out.println((a == b) + " " + (c == d));
+  choices:
+    - text: "true true"
+    - text: "false false"
+    - text: "true false"
+    - text: "false true"
+  answer: [2]
+  explanation: |
+    Integer のオートボクシングは `Integer.valueOf(int)` 経由で行われ、仕様により -128〜127 の範囲の値は同一インスタンスをキャッシュして返すことが保証される。
+    よって `a == b`（127）は同じ参照を指すため true、`c == d`（128）はキャッシュ範囲外で別インスタンスになり得るため false。
+    値比較を意図するなら `.equals()` を使うべき、という Silver 頻出論点。
+  sources:
+    - label: "Java SE 21 API - Integer.valueOf(int)"
+      url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#valueOf(int)"
+    - label: "JLS §5.1.7 Boxing Conversion"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.7"
+
+- id: types-009
+  chapter: data-types
+  versions: [SE_21, SE_17]
+  difficulty: medium
+  type: multiple
+  stem: |
+    Java のプリミティブ型と参照型に関する記述として正しいものを全て選びなさい。
+  choices:
+    - text: "プリミティブ型の変数は値そのものを保持し、参照型の変数はオブジェクトへの参照を保持する"
+    - text: "プリミティブ型の既定値は 0 系の値や false・\\u0000 で、参照型の既定値は null である（インスタンスフィールドの場合）"
+    - text: "プリミティブ型は null を代入できる"
+    - text: "配列型はプリミティブ型に分類される"
+    - text: "String はプリミティブ型ではなく参照型である"
+  answer: [0, 1, 4]
+  explanation: |
+    JLS §4.1 により、Java の型はプリミティブ型（§4.2）と参照型（§4.3）に大別される。
+    プリミティブ型は値そのものを保持し、null を代入できない。参照型（クラス型・インタフェース型・配列型）は参照を保持し、null を代入できる。
+    インスタンスフィールドの既定値は §4.12.5 の通り。配列型は参照型であり、String はクラス型（参照型）。
+  sources:
+    - label: "JLS §4.1 The Kinds of Types and Values"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.1"
+    - label: "JLS §4.3 Reference Types and Values"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.3"
+    - label: "JLS §4.12.5 Initial Values of Variables"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12.5"
+
+- id: types-010
+  chapter: data-types
+  versions: [SE_21, SE_17]
+  difficulty: hard
+  type: single
+  stem: |
+    次のコードをコンパイルしたときの結果として正しいものを選びなさい。
+  code: |
+    byte b = 10;
+    byte result = b + 1;
+  choices:
+    - text: "正常にコンパイルされ、result は 11 になる"
+    - text: "コンパイルエラー（b + 1 は int 型となり、byte への代入には明示的キャストが必要）"
+    - text: "コンパイルエラー（byte 同士の演算は許されない）"
+    - text: "実行時に ArithmeticException が発生"
+  answer: [1]
+  explanation: |
+    JLS §5.6 の二項数値昇格により、byte と int リテラル 1 の加算は両者とも int に昇格し、結果は int 型になる。
+    int から byte への代入は §5.1.3 の縮小プリミティブ変換に該当し、§5.2 の代入文脈では明示的キャストが必要。
+    ただし特例として、右辺が int の定数式で byte の範囲に収まる場合は暗黙に許される（§5.2）。
+    この例の右辺 `b + 1` は b が final でないため定数式ではなく、したがってコンパイルエラーとなる。
+    `byte result = (byte)(b + 1);` または b を final にすれば合法。
+  sources:
+    - label: "JLS §5.6 Numeric Contexts"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.6"
+    - label: "JLS §5.2 Assignment Contexts"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.2"
+    - label: "JLS §5.1.3 Narrowing Primitive Conversion"
+      url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.3"
